@@ -6,113 +6,194 @@
   <title>Anti-Ngantuk Arcade v2</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --panel-2: #162038;
-      --text: #e2e8f0;
+      --bg: #060913;
+      --panel: rgba(13, 19, 38, 0.92);
+      --panel-2: rgba(22, 31, 61, 0.9);
+      --text: #eef2ff;
       --muted: #94a3b8;
-      --accent: #22d3ee;
-      --accent-2: #a855f7;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-      --border: rgba(148, 163, 184, 0.18);
+      --cyan: #00f0ff;
+      --pink: #ff2a85;
+      --purple: #a855f7;
+      --lime: #39ff14;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --border: rgba(148, 163, 184, 0.2);
+      --mx: 50%;
+      --my: 20%;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #131c36 0%, var(--bg) 60%);
-      color: var(--text);
       min-height: 100vh;
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(580px circle at var(--mx) var(--my), rgba(0, 240, 255, 0.16), transparent 55%),
+        radial-gradient(circle at 12% 8%, rgba(255, 42, 133, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(168, 85, 247, 0.2), transparent 45%),
+        var(--bg);
       padding: 18px;
     }
-    .app { max-width: 980px; margin: 0 auto; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.11) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168, 85, 247, 0.11) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(ellipse at var(--mx) var(--my), #000 22%, rgba(0,0,0,0.28) 78%);
+    }
+    .app { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; }
+
     header {
       display: flex; flex-wrap: wrap; gap: 12px;
       justify-content: space-between; align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.4px; }
-    .sub { color: var(--muted); font-size: 0.88rem; }
+    .brand h1 {
+      margin: 0; font-size: 1.55rem; font-weight: 900; letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #fff, var(--cyan), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sub { color: var(--muted); font-size: 0.86rem; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .pages {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 16px; padding: 6px;
+      border-radius: 16px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .page-btn { flex: 1 1 140px; text-align: center; }
+
     button, select, input {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
+      background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 13px; font-size: 0.9rem;
     }
-    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
-    button:hover { border-color: var(--accent); transform: translateY(-1px); }
-    button.active { background: linear-gradient(135deg, #0891b2, #7e22ce); border-color: transparent; }
-    .badge {
-      padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      border: 1px solid var(--border); background: var(--panel-2);
+    button {
+      cursor: pointer; font-weight: 700;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .badge.online { color: #86efac; border-color: rgba(34, 197, 94, 0.5); background: rgba(20, 83, 45, 0.35); }
-    .grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    button:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 240, 255, 0.16);
+    }
+    button.active {
+      background: linear-gradient(135deg, #06b6d4, #9333ea, #ec4899);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.38);
+    }
+    .pill-user {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(15, 23, 42, 0.92); border-color: rgba(0, 240, 255, 0.35);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+
     .card {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .stats {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
-    }
-    @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .card:hover { border-color: rgba(0, 240, 255, 0.35); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
     .stat {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px;
+      background: linear-gradient(160deg, rgba(30, 41, 78, 0.85), rgba(11, 16, 32, 0.95));
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    .stat .k { font-size: 0.75rem; color: var(--muted); }
-    .stat .v { font-size: 1.15rem; font-weight: 700; margin-top: 2px; color: var(--accent); }
+    .stat:hover { transform: translateY(-2px); border-color: var(--pink); }
+    .stat .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat .v { font-size: 1.25rem; font-weight: 800; margin-top: 3px; color: var(--cyan); }
+
     .arena {
-      position: relative;
-      min-height: 290px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #0b1120;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center; padding: 18px;
-      user-select: none; overflow: hidden;
+      position: relative; min-height: 315px; border-radius: 18px;
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      background:
+        radial-gradient(circle at 50% 25%, rgba(244, 63, 94, 0.28), transparent 64%),
+        linear-gradient(160deg, #2b0b19, #0c1224 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; user-select: none; overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(244, 63, 94, 0.18);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .arena.wait { background: #3b0d14; }
-    .arena.go { background: #093322; }
-    .big { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
-    .stroop-word { font-size: 2.8rem; font-weight: 900; margin: 10px 0 18px; }
+    .arena.idle-stroop {
+      border-color: rgba(255, 42, 133, 0.5);
+      background: radial-gradient(circle at 50% 25%, rgba(255, 42, 133, 0.24), transparent 64%), linear-gradient(160deg, #250d2e, #0c1224 75%);
+    }
+    .arena.idle-target {
+      border-color: rgba(0, 240, 255, 0.5);
+      background: radial-gradient(circle at 50% 25%, rgba(0, 240, 255, 0.24), transparent 64%), linear-gradient(160deg, #09253a, #0c1224 75%);
+    }
+    .arena.wait {
+      border-color: rgba(239, 68, 68, 0.92);
+      background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.52), #3f0813 76%);
+      box-shadow: 0 0 34px rgba(239, 68, 68, 0.35);
+    }
+    .arena.go {
+      border-color: rgba(57, 255, 20, 0.95);
+      background: radial-gradient(circle at 50% 50%, rgba(57, 255, 20, 0.42), #073620 76%);
+      box-shadow: 0 0 38px rgba(57, 255, 20, 0.35);
+    }
+    .big { font-size: 1.9rem; font-weight: 900; margin-bottom: 8px; }
+    .stroop-word { font-size: 2.9rem; font-weight: 950; margin: 10px 0 18px; text-shadow: 0 0 22px currentColor; }
     .target {
       position: absolute; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #67e8f9, #0284c7);
+      background: radial-gradient(circle at 30% 30%, #fff, #00f0ff 45%, #7e22ce);
       border: 2px solid #fff; cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.65);
     }
-    .ach-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    @media (max-width: 520px) { .ach-list { grid-template-columns: 1fr; } }
+
+    .badge {
+      padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--panel-2);
+    }
+    .badge.online { color: #86efac; border-color: rgba(57, 255, 20, 0.55); background: rgba(20, 83, 45, 0.45); }
+
+    .game-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      border: 1px solid rgba(0, 240, 255, 0.38); background: rgba(0, 240, 255, 0.14); color: #67e8f9;
+    }
+    .game-tag.stroop { border-color: rgba(255, 42, 133, 0.48); background: rgba(255, 42, 133, 0.16); color: #fda4af; }
+    .game-tag.target { border-color: rgba(168, 85, 247, 0.48); background: rgba(168, 85, 247, 0.2); color: #e9d5ff; }
+
+    .ach-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 600px) { .ach-list { grid-template-columns: 1fr; } }
     .ach {
-      padding: 8px 10px; border-radius: 10px; font-size: 0.82rem;
-      border: 1px solid var(--border); background: var(--panel-2); opacity: 0.55;
+      padding: 12px; border-radius: 14px; font-size: 0.86rem;
+      border: 1px solid var(--border); background: var(--panel-2); opacity: 0.65;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    .ach.done { opacity: 1; border-color: rgba(34, 197, 94, 0.55); background: rgba(20, 83, 45, 0.35); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
-    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    .msg { min-height: 20px; font-size: 0.86rem; color: var(--warn); margin-top: 8px; }
+    .ach:hover { transform: translateY(-2px); border-color: var(--amber); }
+    .ach.done { opacity: 1; border-color: rgba(57, 255, 20, 0.6); background: linear-gradient(145deg, rgba(20, 83, 45, 0.55), rgba(15, 23, 42, 0.92)); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 10px; }
+    th, td { padding: 9px 7px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 700; }
+    .msg { min-height: 22px; font-size: 0.88rem; color: var(--amber); margin-top: 10px; font-weight: 600; }
     .hidden { display: none !important; }
+    .field-grid { display: grid; grid-template-columns: 1fr; gap: 12px; max-width: 480px; }
+    label.lbl { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div>
+      <div class="brand">
         <h1>Anti-Ngantuk Arcade v2</h1>
-        <div class="sub">Refleks • Stroop • Target • Difficulty • Achievement • Leaderboard</div>
+        <div class="sub">Neon Arena • Multi-Page • Global Leaderboard &amp; Profil</div>
       </div>
       <div class="row">
+        <button id="quickProfileBtn" class="pill-user" type="button">
+          <span class="dot"></span>
+          <span id="headerPlayerName">Agus</span>
+        </button>
         <label class="sub" for="diffSelect">Mode:</label>
         <select id="diffSelect">
           <option value="Easy">Easy (0.8x)</option>
@@ -124,82 +205,125 @@
       </div>
     </header>
 
-    <div class="grid">
-      <section class="card">
-        <div class="row" style="margin-bottom:12px;">
+    <nav class="pages" aria-label="Halaman Utama">
+      <button id="pageArcadeBtn" class="page-btn active" type="button">Arcade</button>
+      <button id="pageLbBtn" class="page-btn" type="button">Leaderboard</button>
+      <button id="pageAchBtn" class="page-btn" type="button">Achievements</button>
+      <button id="pageProfileBtn" class="page-btn" type="button">Profil</button>
+    </nav>
+
+    <!-- HALAMAN 1: ARCADE -->
+    <section id="page-arcade" class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+        <div class="row">
           <button id="tabReflex" class="active" type="button">Tes Refleks</button>
           <button id="tabStroop" type="button">Tebak Warna</button>
           <button id="tabTarget" type="button">Klik Target</button>
         </div>
+        <span id="activeGameBadge" class="game-tag">Game: Tes Refleks</span>
+      </div>
 
-        <div class="stats">
-          <div class="stat"><div class="k">Skor Sesi</div><div class="v" id="scoreVal">0</div></div>
-          <div class="stat"><div class="k">Best Mode</div><div class="v" id="bestVal">0</div></div>
-          <div class="stat"><div class="k">Achievement</div><div class="v" id="achPctVal">0%</div></div>
-          <div class="stat"><div class="k">Est. Top %</div><div class="v" id="topPctVal">-</div></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Skor Sesi</div><div class="v" id="scoreVal">0</div></div>
+        <div class="stat"><div class="k">Best Mode</div><div class="v" id="bestVal">0</div></div>
+        <div class="stat"><div class="k">Achievement</div><div class="v" id="achPctVal">0%</div></div>
+        <div class="stat"><div class="k">Est. Top %</div><div class="v" id="topPctVal">-</div></div>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="big" id="arenaTitle">Siap Gas?</div>
+        <div class="sub" id="arenaDesc">Pilih mini-game lalu mulai ronde.</div>
+        <div class="row" style="margin-top:14px;">
+          <button id="startBtn" class="active" type="button">Mulai</button>
         </div>
+      </div>
 
-        <div class="arena" id="arena">
-          <div class="big" id="arenaTitle">Siap Gas?</div>
-          <div class="sub" id="arenaDesc">Pilih mini-game lalu mulai ronde.</div>
-          <div class="row" style="margin-top:14px;">
-            <button id="startBtn" type="button">Mulai</button>
-          </div>
+      <div class="row" style="margin-top:14px; justify-content:space-between;">
+        <div class="row">
+          <button id="submitGlobalBtn" class="active" type="button">Kirim Rekor Game Ini ke Global</button>
+          <button id="goLbBtn" type="button">Lihat Leaderboard</button>
         </div>
+        <span class="sub">Pemain aktif: <strong id="arcadePlayerLabel">Agus</strong></span>
+      </div>
+      <div class="msg" id="statusMsg"></div>
+    </section>
 
-        <div class="row" style="margin-top:12px; justify-content:space-between;">
-          <div class="row">
-            <input id="playerName" placeholder="Nickname (max 24)" maxlength="24" style="width:170px;" />
-            <button id="submitGlobalBtn" type="button">Kirim Rekor Terbaik</button>
-          </div>
-          <div class="row">
-            <button id="exportBtn" type="button">Export JSON</button>
-            <button id="importBtn" type="button">Import JSON</button>
-            <input id="importFile" type="file" accept="application/json" class="hidden" />
-          </div>
+    <!-- HALAMAN 2: LEADERBOARD -->
+    <section id="page-leaderboard" class="card hidden">
+      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+        <div class="row">
+          <button id="lbGlobalTab" class="active" type="button">Global (Supabase)</button>
+          <button id="lbLocalTab" type="button">Local Best</button>
+          <select id="lbGameFilter">
+            <option value="ALL">Semua Game</option>
+            <option value="reflex">Tes Refleks</option>
+            <option value="stroop">Tebak Warna</option>
+            <option value="target">Klik Target</option>
+          </select>
         </div>
-        <div class="msg" id="statusMsg"></div>
-      </section>
-
-      <aside class="card">
-        <div class="row" style="justify-content:space-between;">
-          <div class="row">
-            <button id="lbLocalTab" type="button">Local Best</button>
-            <button id="lbGlobalTab" class="active" type="button">Global (Supabase)</button>
-          </div>
-          <span id="connBadge" class="badge">Mode Offline (Lokal)</span>
+        <div class="row">
+          <span id="connBadge" class="badge">Menghubungkan...</span>
+          <button id="refreshLbBtn" type="button">Refresh</button>
         </div>
+      </div>
 
-        <div id="supabaseConfig" style="margin-top:10px;">
-          <div class="row">
-            <input id="sbUrl" placeholder="https://xxxx.supabase.co" style="flex:1;" />
-            <input id="sbKey" type="password" placeholder="Publishable / Anon Key" style="flex:1;" />
-          </div>
-          <div class="row" style="margin-top:8px;">
-            <button id="saveSbBtn" type="button">Simpan &amp; Muat</button>
-            <button id="resetSbBtn" type="button">Reset Default</button>
-            <button id="clearSbBtn" type="button">Hapus Config</button>
-          </div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Pemain</th><th>Game</th><th>Mode</th><th>Skor</th><th>Refleks</th><th>Ach%</th></tr>
+        </thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+      <div class="msg" id="lbMsg"></div>
+    </section>
+
+    <!-- HALAMAN 3: ACHIEVEMENTS -->
+    <section id="page-achievements" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0; font-size:1.2rem;">Achievements</h2>
+          <div class="sub">Selesaikan tantangan lintas mini-game &amp; difficulty.</div>
         </div>
+        <span id="achSummaryBadge" class="badge">0 / 8 (0%)</span>
+      </div>
+      <div class="ach-list" id="achList"></div>
+    </section>
 
-        <table>
-          <thead>
-            <tr><th>#</th><th>Pemain</th><th>Mode</th><th>Skor</th><th>Refleks</th><th>Ach%</th></tr>
-          </thead>
-          <tbody id="lbBody"></tbody>
-        </table>
+    <!-- HALAMAN 4: PROFIL -->
+    <section id="page-profile" class="card hidden">
+      <h2 style="margin:0 0 12px; font-size:1.2rem;">Profil Pengguna</h2>
+      <div class="field-grid">
+        <div>
+          <label class="lbl" for="playerName">Nama Pengguna (Nickname)</label>
+          <input id="playerName" placeholder="Nickname (max 24)" maxlength="24" style="width:100%;" />
+        </div>
+      </div>
 
-        <h3 style="margin:14px 0 4px; font-size:1rem;">Achievements</h3>
-        <div class="ach-list" id="achList"></div>
-      </aside>
-    </div>
+      <div class="row" style="margin-top:12px;">
+        <button id="saveProfileBtn" class="active" type="button">Simpan Nama</button>
+        <button id="exportBtn" type="button">Export JSON</button>
+        <button id="importBtn" type="button">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json" class="hidden" />
+      </div>
+
+      <div class="stats" style="margin-top:16px;">
+        <div class="stat"><div class="k">Best Refleks</div><div class="v" id="profBestReflex">0</div></div>
+        <div class="stat"><div class="k">Best Stroop</div><div class="v" id="profBestStroop">0</div></div>
+        <div class="stat"><div class="k">Best Target</div><div class="v" id="profBestTarget">0</div></div>
+        <div class="stat"><div class="k">Total Ronde</div><div class="v" id="profRuns">0</div></div>
+      </div>
+      <div class="msg" id="profileMsg"></div>
+    </section>
   </div>
 
   <script>
-    // Ganti DEFAULT_SUPABASE_KEY dengan publishable/anon key kamu (JANGAN pakai secret/service_role key).
-    const DEFAULT_SUPABASE_URL = "https://thagsgdmwiszhuykjjmt.supabase.co";
-    const DEFAULT_SUPABASE_KEY = "sb_publishable_yrG9lliLiT6CFpVt9cpFgQ_WlF_vIwl";
+    const SUPABASE_URL = "https://thagsgdmwiszhuykjjmt.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_yrG9lliLiT6CFpVt9cpFgQ_WlF_vIwl";
 
+    const GAME_META = {
+      reflex: { label: "Tes Refleks", cls: "" },
+      stroop: { label: "Tebak Warna", cls: "stroop" },
+      target: { label: "Klik Target", cls: "target" }
+    };
     const DIFF_MULT = { Easy: 0.8, Normal: 1.0, Hard: 1.35, Nightmare: 1.75 };
     const ACHIEVEMENTS = [
       { id: "first_run", title: "Pemanasan", desc: "Selesaikan 1 ronde", check: s => s.runs >= 1 },
@@ -213,12 +337,9 @@
     ];
 
     const STORAGE_KEY = "anti_ngantuk_v2_state";
-    const hasPlaceholderKey = !DEFAULT_SUPABASE_KEY || DEFAULT_SUPABASE_KEY.startsWith("TEMPEL_");
-    const INITIAL_SB_URL = DEFAULT_SUPABASE_URL;
-    const INITIAL_SB_KEY = hasPlaceholderKey ? "" : DEFAULT_SUPABASE_KEY;
-
     const DEFAULT_STATE = {
       sound: true,
+      page: "arcade",
       difficulty: "Normal",
       game: "reflex",
       playerName: "Agus",
@@ -228,34 +349,18 @@
       bestStreak: 0,
       playedHard: false,
       modesUsed: [],
+      bestByGame: { reflex: 0, stroop: 0, target: 0 },
       bestByDiff: { Easy: 0, Normal: 0, Hard: 0, Nightmare: 0 },
-      localScores: [],
-      sbUrl: INITIAL_SB_URL,
-      sbKey: INITIAL_SB_KEY,
-      sbCleared: false
+      localScores: []
     };
-
-    function resolveSupabaseConfig(raw = {}) {
-      if (raw.sbCleared) {
-        return { sbUrl: "", sbKey: "", sbCleared: true };
-      }
-      const savedUrl = (localStorage.getItem("sb_url") || raw.sbUrl || "").trim();
-      const savedKey = (localStorage.getItem("sb_key") || raw.sbKey || "").trim();
-      return {
-        sbUrl: savedUrl || INITIAL_SB_URL,
-        sbKey: savedKey || INITIAL_SB_KEY,
-        sbCleared: false
-      };
-    }
 
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        const sb = resolveSupabaseConfig(raw);
         return {
           ...DEFAULT_STATE,
           ...raw,
-          ...sb,
+          bestByGame: { ...DEFAULT_STATE.bestByGame, ...(raw.bestByGame || {}) },
           bestByDiff: { ...DEFAULT_STATE.bestByDiff, ...(raw.bestByDiff || {}) },
           modesUsed: Array.isArray(raw.modesUsed) ? raw.modesUsed : [],
           localScores: Array.isArray(raw.localScores) ? raw.localScores : []
@@ -266,26 +371,12 @@
     }
 
     let state = loadState();
-    let sessionScore = 0;
-    let streak = 0;
-    let timerId = null;
-    let reflexPhase = "idle";
-    let goTime = 0;
-    let stroopActive = false;
-    let stroopAnswer = "";
-    let targetLeft = 0;
-    let lbTab = "global";
-    let audioCtx = null;
+    let sessionScoreByGame = { reflex: 0, stroop: 0, target: 0 };
+    let streak = 0, timerId = null, reflexPhase = "idle", goTime = 0, stroopActive = false, stroopAnswer = "", targetLeft = 0;
+    let lbTab = "global", lbGameFilter = "ALL", audioCtx = null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (state.sbCleared) {
-        localStorage.removeItem("sb_url");
-        localStorage.removeItem("sb_key");
-      } else {
-        if (state.sbUrl) localStorage.setItem("sb_url", state.sbUrl);
-        if (state.sbKey) localStorage.setItem("sb_key", state.sbKey);
-      }
     }
 
     function beep(freq = 660, dur = 0.08) {
@@ -296,17 +387,16 @@
         const gain = audioCtx.createGain();
         osc.frequency.value = freq;
         gain.gain.value = 0.06;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
       } catch {}
     }
 
-    function setMsg(text, isErr = false) {
-      const el = document.getElementById("statusMsg");
+    function setMsg(id, text, isErr = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
       el.textContent = text;
-      el.style.color = isErr ? "var(--bad)" : "var(--warn)";
+      el.style.color = isErr ? "var(--rose)" : "var(--amber)";
     }
 
     function achPct() {
@@ -324,46 +414,39 @@
     }
 
     function addScore(basePoints, reactionMs = null) {
-      const mult = DIFF_MULT[state.difficulty] || 1;
-      const pts = Math.max(10, Math.round(basePoints * mult));
-      sessionScore += pts;
+      const g = state.game;
+      const pts = Math.max(10, Math.round(basePoints * (DIFF_MULT[state.difficulty] || 1)));
+      sessionScoreByGame[g] += pts;
       streak += 1;
       state.runs += 1;
       if (streak > state.bestStreak) state.bestStreak = streak;
-      if (reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) {
-        state.bestMs = reactionMs;
-      }
-      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") {
-        state.playedHard = true;
-      }
-      if (!state.modesUsed.includes(state.game)) {
-        state.modesUsed.push(state.game);
-      }
-      if (sessionScore > state.maxScore) state.maxScore = sessionScore;
-      if (sessionScore > (state.bestByDiff[state.difficulty] || 0)) {
-        state.bestByDiff[state.difficulty] = sessionScore;
-      }
+      if (reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) state.bestMs = reactionMs;
+      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.playedHard = true;
+      if (!state.modesUsed.includes(g)) state.modesUsed.push(g);
+      if (sessionScoreByGame[g] > state.maxScore) state.maxScore = sessionScoreByGame[g];
+      if (sessionScoreByGame[g] > (state.bestByGame[g] || 0)) state.bestByGame[g] = sessionScoreByGame[g];
+      if (sessionScoreByGame[g] > (state.bestByDiff[state.difficulty] || 0)) state.bestByDiff[state.difficulty] = sessionScoreByGame[g];
+
       state.localScores.push({
-        player_name: (document.getElementById("playerName").value || state.playerName || "Player").trim().slice(0, 24),
+        player_name: (state.playerName || "Player").trim().slice(0, 24),
+        game_mode: g,
         difficulty: state.difficulty,
-        score: sessionScore,
+        score: sessionScoreByGame[g],
         best_reaction_ms: reactionMs,
         achievement_pct: achPct(),
         created_at: new Date().toISOString()
       });
       state.localScores.sort((a, b) => b.score - a.score);
-      state.localScores = state.localScores.slice(0, 20);
+      state.localScores = state.localScores.slice(0, 40);
       saveState();
       renderAll();
     }
 
     function clearTimers() {
-      clearTimeout(timerId);
-      timerId = null;
-      stroopActive = false;
-      reflexPhase = "idle";
-      document.getElementById("arena").classList.remove("wait", "go");
-      document.querySelectorAll(".target").forEach(n => n.remove());
+      clearTimeout(timerId); timerId = null; stroopActive = false; reflexPhase = "idle";
+      const arena = document.getElementById("arena");
+      arena.classList.remove("wait", "go", "idle-stroop", "idle-target");
+      arena.querySelectorAll(".target").forEach(n => n.remove());
     }
 
     function startGame() {
@@ -374,15 +457,12 @@
         reflexPhase = "wait";
         arena.innerHTML = `<div class="big">Tunggu Hijau...</div><div class="sub">Jangan klik terlalu cepat!</div>`;
         const baseDelay = state.difficulty === "Nightmare" ? 900 : state.difficulty === "Hard" ? 1100 : 1400;
-        const delay = baseDelay + Math.random() * 2200;
         timerId = setTimeout(() => {
-          reflexPhase = "go";
-          goTime = performance.now();
-          arena.classList.remove("wait");
-          arena.classList.add("go");
+          reflexPhase = "go"; goTime = performance.now();
+          arena.classList.remove("wait"); arena.classList.add("go");
           arena.innerHTML = `<div class="big">KLIK SEKARANG!</div>`;
           beep(880, 0.08);
-        }, delay);
+        }, baseDelay + Math.random() * 2200);
       } else if (state.game === "stroop") {
         stroopActive = true;
         const colors = [
@@ -397,33 +477,25 @@
         arena.innerHTML = `
           <div class="sub">Klik WARNA tintanya (bukan tulisannya)</div>
           <div class="stroop-word" style="color:${ink.hex}">${word.name}</div>
-          <div class="row">
-            ${colors.map(c => `<button type="button" data-color="${c.name}">${c.name}</button>`).join("")}
-          </div>
+          <div class="row">${colors.map(c => `<button type="button" data-color="${c.name}">${c.name}</button>`).join("")}</div>
         `;
         arena.querySelectorAll("button[data-color]").forEach(btn => {
           btn.onclick = (e) => {
             e.stopPropagation();
             if (!stroopActive) return;
             if (btn.dataset.color === stroopAnswer) {
-              beep(740, 0.07);
-              addScore(100);
-              setMsg("Benar! Lanjut ronde berikutnya.");
-              startGame();
+              beep(740, 0.07); addScore(100);
+              setMsg("statusMsg", "Benar! Lanjut ronde berikutnya."); startGame();
             } else {
-              beep(220, 0.14);
-              streak = 0;
-              setMsg(`Salah! Jawaban: ${stroopAnswer}`);
-              renderIdleArena();
+              beep(220, 0.14); streak = 0;
+              setMsg("statusMsg", `Salah! Jawaban: ${stroopAnswer}`); renderIdleArena();
             }
           };
         });
         const limit = state.difficulty === "Nightmare" ? 1300 : state.difficulty === "Hard" ? 1700 : 2500;
         timerId = setTimeout(() => {
           if (!stroopActive) return;
-          streak = 0;
-          setMsg("Waktu habis!");
-          renderIdleArena();
+          streak = 0; setMsg("statusMsg", "Waktu habis!"); renderIdleArena();
         }, limit);
       } else {
         targetLeft = state.difficulty === "Nightmare" ? 6 : state.difficulty === "Hard" ? 8 : 10;
@@ -433,43 +505,36 @@
 
     function spawnTarget() {
       const arena = document.getElementById("arena");
-      arena.innerHTML = `<div class="sub" style="position:absolute;top:10px;left:12px;">Sisa target: ${targetLeft}</div>`;
+      arena.innerHTML = `<div class="sub" style="position:absolute;top:12px;left:14px;">Sisa target: ${targetLeft}</div>`;
       const size = state.difficulty === "Nightmare" ? 40 : 54;
       const t = document.createElement("div");
       t.className = "target";
-      t.style.width = `${size}px`;
-      t.style.height = `${size}px`;
-      t.style.left = `${Math.max(10, Math.random() * (arena.clientWidth - size - 20))}px`;
-      t.style.top = `${Math.max(36, Math.random() * (arena.clientHeight - size - 46))}px`;
+      t.style.width = `${size}px`; t.style.height = `${size}px`;
+      t.style.left = `${Math.max(12, Math.random() * (arena.clientWidth - size - 24))}px`;
+      t.style.top = `${Math.max(40, Math.random() * (arena.clientHeight - size - 52))}px`;
       t.onclick = (e) => {
-        e.stopPropagation();
-        beep(780, 0.05);
-        targetLeft -= 1;
-        if (targetLeft <= 0) {
-          addScore(220);
-          setMsg("Target cleared!");
-          renderIdleArena();
-        } else {
-          spawnTarget();
-        }
+        e.stopPropagation(); beep(780, 0.05); targetLeft -= 1;
+        if (targetLeft <= 0) { addScore(220); setMsg("statusMsg", "Target cleared!"); renderIdleArena(); }
+        else spawnTarget();
       };
       arena.appendChild(t);
     }
 
     function renderIdleArena() {
       clearTimers();
+      const arena = document.getElementById("arena");
+      if (state.game === "stroop") arena.classList.add("idle-stroop");
+      if (state.game === "target") arena.classList.add("idle-target");
       const labels = {
-        reflex: ["Tes Refleks", "Klik saat arena berubah hijau."],
+        reflex: ["Tes Refleks", "Fase idle merah-neon • Klik saat arena berubah hijau."],
         stroop: ["Tebak Warna", "Cocokkan warna tinta sebelum waktu habis."],
-        target: ["Klik Target", "Hancurkan semua lingkaran secepat mungkin."]
+        target: ["Klik Target", "Hancurkan semua lingkaran neon secepat mungkin."]
       };
       const [t, d] = labels[state.game];
-      document.getElementById("arena").innerHTML = `
+      arena.innerHTML = `
         <div class="big">${t}</div>
         <div class="sub">${d}</div>
-        <div class="row" style="margin-top:14px;">
-          <button id="startBtn" type="button">Mulai</button>
-        </div>
+        <div class="row" style="margin-top:14px;"><button id="startBtn" class="active" type="button">Mulai</button></div>
       `;
       document.getElementById("startBtn").onclick = startGame;
     }
@@ -480,80 +545,73 @@
       b.classList.toggle("online", online);
     }
 
+    function gameBadgeHtml(mode) {
+      const key = GAME_META[mode] ? mode : "reflex";
+      return `<span class="game-tag ${GAME_META[key].cls}">${GAME_META[key].label}</span>`;
+    }
+
+    function filterRowsByGame(rows) {
+      if (lbGameFilter === "ALL") return rows;
+      return rows.filter(r => (r.game_mode || "reflex") === lbGameFilter);
+    }
+
     async function loadLeaderboard() {
       const tbody = document.getElementById("lbBody");
       if (lbTab === "local") {
-        setBadge(false, "Mode Offline (Lokal)");
-        const rows = state.localScores.slice(0, 10);
+        setBadge(false, "Local Best");
+        const rows = filterRowsByGame(state.localScores).slice(0, 15);
         tbody.innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.player_name)}</td><td>${r.difficulty}</td><td>${r.score}</td><td>${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td>${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="6" class="sub">Belum ada skor lokal.</td></tr>`;
-        return;
-      }
-
-      const url = (state.sbUrl || "").replace(/\/+$/, "");
-      const key = (state.sbKey || "").trim();
-      if (!url || !key) {
-        setBadge(false, "Mode Offline (Lokal)");
-        tbody.innerHTML = `<tr><td colspan="6" class="sub">Supabase belum dikonfigurasi. Menampilkan mode offline.</td></tr>`;
+          ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.player_name)}</td><td>${gameBadgeHtml(r.game_mode)}</td><td>${r.difficulty}</td><td>${r.score}</td><td>${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td>${r.achievement_pct}%</td></tr>`).join("")
+          : `<tr><td colspan="7" class="sub">Belum ada skor lokal untuk filter ini.</td></tr>`;
         return;
       }
 
       try {
-        const endpoint = `${url}/rest/v1/arcade_scores?select=player_name,difficulty,score,best_reaction_ms,achievement_pct&order=score.desc,created_at.asc&limit=10`;
-        const res = await fetch(endpoint, {
-          headers: { apikey: key, Authorization: `Bearer ${key}` }
-        });
+        const endpoint = `${SUPABASE_URL}/rest/v1/arcade_scores?select=*&order=score.desc,created_at.asc&limit=25`;
+        const res = await fetch(endpoint, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = filterRowsByGame(await res.json()).slice(0, 15);
         setBadge(true, "Global Online (Supabase)");
         tbody.innerHTML = data.length
-          ? data.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.player_name)}</td><td>${r.difficulty}</td><td>${r.score}</td><td>${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td>${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="6" class="sub">Belum ada skor di server. Jadi yang pertama mengirim!</td></tr>`;
+          ? data.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.player_name)}</td><td>${gameBadgeHtml(r.game_mode)}</td><td>${r.difficulty}</td><td>${r.score}</td><td>${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td>${r.achievement_pct}%</td></tr>`).join("")
+          : `<tr><td colspan="7" class="sub">Belum ada skor untuk filter ini.</td></tr>`;
       } catch (err) {
-        setBadge(false, "Mode Offline (Lokal)");
-        tbody.innerHTML = `<tr><td colspan="6" class="sub">Gagal memuat Global: ${escapeHtml(err.message)}</td></tr>`;
+        setBadge(false, "Offline Fallback");
+        tbody.innerHTML = `<tr><td colspan="7" class="sub">Gagal memuat Global: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
     async function submitGlobal() {
-      const url = (state.sbUrl || "").replace(/\/+$/, "");
-      const key = (state.sbKey || "").trim();
-      if (!url || !key) {
-        document.getElementById("lbGlobalTab").click();
-        return setMsg("Masukkan Supabase URL & Publishable/Anon Key terlebih dahulu.", true);
-      }
-      const name = (document.getElementById("playerName").value || state.playerName || "Player").trim().slice(0, 24);
-      state.playerName = name;
-      saveState();
-
-      const payload = {
+      const g = state.game;
+      const name = (state.playerName || "Player").trim().slice(0, 24);
+      const score = Math.max(state.bestByGame[g] || 0, sessionScoreByGame[g] || 0);
+      const basePayload = {
         player_name: name,
         difficulty: state.difficulty,
-        score: Math.max(state.bestByDiff[state.difficulty] || 0, sessionScore),
+        score,
         best_reaction_ms: state.bestMs,
         achievement_pct: achPct()
       };
 
       try {
-        const res = await fetch(`${url}/rest/v1/arcade_scores`, {
+        let res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
           method: "POST",
-          headers: {
-            apikey: key,
-            Authorization: `Bearer ${key}`,
-            "Content-Type": "application/json",
-            Prefer: "return=minimal"
-          },
-          body: JSON.stringify(payload)
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ ...basePayload, game_mode: g })
         });
+        if (!res.ok && res.status === 400) {
+          res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+            body: JSON.stringify(basePayload)
+          });
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setMsg("Skor berhasil dikirim ke Global Leaderboard!");
+        setMsg("statusMsg", `Rekor ${GAME_META[g].label} terkirim ke Global Leaderboard!`);
         lbTab = "global";
-        document.getElementById("lbLocalTab").classList.remove("active");
-        document.getElementById("lbGlobalTab").classList.add("active");
-        await loadLeaderboard();
+        switchPage("leaderboard");
       } catch (err) {
-        setMsg(`Gagal submit: ${err.message}`, true);
+        setMsg("statusMsg", `Gagal submit: ${err.message}`, true);
       }
     }
 
@@ -561,63 +619,89 @@
       return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    function switchPage(page) {
+      state.page = page;
+      saveState();
+      const map = { arcade: "pageArcadeBtn", leaderboard: "pageLbBtn", achievements: "pageAchBtn", profile: "pageProfileBtn" };
+      Object.entries(map).forEach(([k, btnId]) => {
+        document.getElementById(btnId).classList.toggle("active", k === page);
+        document.getElementById(`page-${k}`).classList.toggle("hidden", k !== page);
+      });
+      if (page === "leaderboard") loadLeaderboard();
+    }
+
     function renderAll() {
-      document.getElementById("scoreVal").textContent = sessionScore;
-      document.getElementById("bestVal").textContent = state.bestByDiff[state.difficulty] || 0;
+      const g = state.game;
       const pct = achPct();
+      const unlocked = ACHIEVEMENTS.filter(a => a.check(state)).length;
+      const bestG = state.bestByGame[g] || 0;
+      const sesG = sessionScoreByGame[g] || 0;
+
+      document.getElementById("headerPlayerName").textContent = state.playerName;
+      document.getElementById("arcadePlayerLabel").textContent = state.playerName;
+      document.getElementById("activeGameBadge").className = `game-tag ${GAME_META[g].cls}`;
+      document.getElementById("activeGameBadge").textContent = `Game: ${GAME_META[g].label}`;
+      document.getElementById("scoreVal").textContent = sesG;
+      document.getElementById("bestVal").textContent = bestG;
       document.getElementById("achPctVal").textContent = `${pct}%`;
-      document.getElementById("topPctVal").textContent = estimateTopPct(Math.max(state.bestByDiff[state.difficulty] || 0, sessionScore));
+      document.getElementById("topPctVal").textContent = estimateTopPct(Math.max(bestG, sesG));
       document.getElementById("muteBtn").textContent = `Sound: ${state.sound ? "ON" : "OFF"}`;
       document.getElementById("diffSelect").value = state.difficulty;
       document.getElementById("playerName").value = state.playerName;
-      document.getElementById("sbUrl").value = state.sbUrl;
-      document.getElementById("sbKey").value = state.sbKey;
+      document.getElementById("achSummaryBadge").textContent = `${unlocked} / ${ACHIEVEMENTS.length} (${pct}%)`;
+      document.getElementById("profBestReflex").textContent = state.bestByGame.reflex || 0;
+      document.getElementById("profBestStroop").textContent = state.bestByGame.stroop || 0;
+      document.getElementById("profBestTarget").textContent = state.bestByGame.target || 0;
+      document.getElementById("profRuns").textContent = state.runs || 0;
 
       document.getElementById("achList").innerHTML = ACHIEVEMENTS.map(a => {
         const done = a.check(state);
         return `<div class="ach ${done ? "done" : ""}"><strong>${done ? "✓ " : ""}${a.title}</strong><div class="sub">${a.desc}</div></div>`;
       }).join("");
-
-      loadLeaderboard();
     }
+
+    document.addEventListener("pointermove", (e) => {
+      document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+    });
 
     document.getElementById("arena").addEventListener("click", () => {
       if (state.game !== "reflex") return;
       if (reflexPhase === "wait") {
-        clearTimers();
-        streak = 0;
-        beep(200, 0.16);
-        setMsg("False start! Tunggu sampai hijau.");
-        renderIdleArena();
+        clearTimers(); streak = 0; beep(200, 0.16);
+        setMsg("statusMsg", "False start! Tunggu sampai hijau."); renderIdleArena();
       } else if (reflexPhase === "go") {
         const ms = Math.round(performance.now() - goTime);
         const base = Math.max(40, Math.round((360 - Math.min(ms, 320)) * 0.6));
-        beep(980, 0.08);
-        addScore(base, ms);
-        setMsg(`Refleks: ${ms} ms!`);
-        renderIdleArena();
+        beep(980, 0.08); addScore(base, ms);
+        setMsg("statusMsg", `Refleks: ${ms} ms!`); renderIdleArena();
       }
     });
 
     ["reflex", "stroop", "target"].forEach(mode => {
       document.getElementById("tab" + mode[0].toUpperCase() + mode.slice(1)).onclick = (e) => {
-        state.game = mode;
-        saveState();
+        state.game = mode; saveState();
         document.querySelectorAll("#tabReflex, #tabStroop, #tabTarget").forEach(b => b.classList.remove("active"));
         e.target.classList.add("active");
-        renderIdleArena();
+        renderIdleArena(); renderAll();
       };
     });
 
-    document.getElementById("diffSelect").onchange = (e) => {
-      state.difficulty = e.target.value;
-      saveState();
-      renderAll();
-    };
-    document.getElementById("muteBtn").onclick = () => {
-      state.sound = !state.sound;
-      saveState();
-      renderAll();
+    document.getElementById("pageArcadeBtn").onclick = () => switchPage("arcade");
+    document.getElementById("pageLbBtn").onclick = () => switchPage("leaderboard");
+    document.getElementById("pageAchBtn").onclick = () => switchPage("achievements");
+    document.getElementById("pageProfileBtn").onclick = () => switchPage("profile");
+    document.getElementById("quickProfileBtn").onclick = () => switchPage("profile");
+    document.getElementById("goLbBtn").onclick = () => switchPage("leaderboard");
+
+    document.getElementById("diffSelect").onchange = (e) => { state.difficulty = e.target.value; saveState(); renderAll(); };
+    document.getElementById("muteBtn").onclick = () => { state.sound = !state.sound; saveState(); renderAll(); };
+
+    document.getElementById("lbGlobalTab").onclick = () => {
+      lbTab = "global";
+      document.getElementById("lbGlobalTab").classList.add("active");
+      document.getElementById("lbLocalTab").classList.remove("active");
+      loadLeaderboard();
     };
     document.getElementById("lbLocalTab").onclick = () => {
       lbTab = "local";
@@ -625,37 +709,16 @@
       document.getElementById("lbGlobalTab").classList.remove("active");
       loadLeaderboard();
     };
-    document.getElementById("lbGlobalTab").onclick = () => {
-      lbTab = "global";
-      document.getElementById("lbGlobalTab").classList.add("active");
-      document.getElementById("lbLocalTab").classList.remove("active");
-      loadLeaderboard();
-    };
-    document.getElementById("saveSbBtn").onclick = () => {
-      state.sbUrl = document.getElementById("sbUrl").value.trim();
-      state.sbKey = document.getElementById("sbKey").value.trim();
-      state.sbCleared = !(state.sbUrl && state.sbKey);
-      saveState();
-      setMsg("Konfigurasi Supabase tersimpan.");
-      loadLeaderboard();
-    };
-    document.getElementById("resetSbBtn").onclick = () => {
-      state.sbUrl = INITIAL_SB_URL;
-      state.sbKey = INITIAL_SB_KEY;
-      state.sbCleared = false;
-      saveState();
-      renderAll();
-      setMsg(INITIAL_SB_KEY ? "Kembali ke konfigurasi default Supabase." : "Isi DEFAULT_SUPABASE_KEY di kode HTML untuk mengaktifkan default.");
-    };
-    document.getElementById("clearSbBtn").onclick = () => {
-      state.sbUrl = "";
-      state.sbKey = "";
-      state.sbCleared = true;
-      saveState();
-      renderAll();
-      setMsg("Konfigurasi Supabase dihapus (mode offline).");
+    document.getElementById("lbGameFilter").onchange = (e) => { lbGameFilter = e.target.value; loadLeaderboard(); };
+    document.getElementById("refreshLbBtn").onclick = loadLeaderboard;
+
+    document.getElementById("saveProfileBtn").onclick = () => {
+      state.playerName = (document.getElementById("playerName").value || "Player").trim().slice(0, 24);
+      saveState(); renderAll();
+      setMsg("profileMsg", "Nama pengguna tersimpan.");
     };
     document.getElementById("submitGlobalBtn").onclick = submitGlobal;
+
     document.getElementById("exportBtn").onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -669,18 +732,22 @@
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        const sb = resolveSupabaseConfig(parsed);
-        state = { ...state, ...parsed, ...sb, bestByDiff: { ...state.bestByDiff, ...(parsed.bestByDiff || {}) } };
-        saveState();
-        renderAll();
-        setMsg("Backup JSON berhasil di-import.");
+        state = {
+          ...state,
+          ...parsed,
+          bestByGame: { ...state.bestByGame, ...(parsed.bestByGame || {}) },
+          bestByDiff: { ...state.bestByDiff, ...(parsed.bestByDiff || {}) }
+        };
+        saveState(); renderAll();
+        setMsg("profileMsg", "Backup JSON berhasil di-import.");
       } catch {
-        setMsg("File JSON tidak valid.", true);
+        setMsg("profileMsg", "File JSON tidak valid.", true);
       }
     };
 
     renderIdleArena();
     renderAll();
+    switchPage(state.page || "arcade");
   </script>
 </body>
 </html>
