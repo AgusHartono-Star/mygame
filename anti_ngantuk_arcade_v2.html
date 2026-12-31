@@ -228,4 +228,459 @@
       bestStreak: 0,
       playedHard: false,
       modesUsed: [],
-      bestByDiff:
+      bestByDiff: { Easy: 0, Normal: 0, Hard: 0, Nightmare: 0 },
+      localScores: [],
+      sbUrl: INITIAL_SB_URL,
+      sbKey: INITIAL_SB_KEY,
+      sbCleared: false
+    };
+
+    function resolveSupabaseConfig(raw = {}) {
+      if (raw.sbCleared) {
+        return { sbUrl: "", sbKey: "", sbCleared: true };
+      }
+      const savedUrl = (localStorage.getItem("sb_url") || raw.sbUrl || "").trim();
+      const savedKey = (localStorage.getItem("sb_key") || raw.sbKey || "").trim();
+      return {
+        sbUrl: savedUrl || INITIAL_SB_URL,
+        sbKey: savedKey || INITIAL_SB_KEY,
+        sbCleared: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        const sb = resolveSupabaseConfig(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...raw,
+          ...sb,
+          bestByDiff: { ...DEFAULT_STATE.bestByDiff, ...(raw.bestByDiff || {}) },
+          modesUsed: Array.isArray(raw.modesUsed) ? raw.modesUsed : [],
+          localScores: Array.isArray(raw.localScores) ? raw.localScores : []
+        };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    let state = loadState();
+    let sessionScore = 0;
+    let streak = 0;
+    let timerId = null;
+    let reflexPhase = "idle";
+    let goTime = 0;
+    let stroopActive = false;
+    let stroopAnswer = "";
+    let targetLeft = 0;
+    let lbTab = "global";
+    let audioCtx = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (state.sbCleared) {
+        localStorage.removeItem("sb_url");
+        localStorage.removeItem("sb_key");
+      } else {
+        if (state.sbUrl) localStorage.setItem("sb_url", state.sbUrl);
+        if (state.sbKey) localStorage.setItem("sb_key", state.sbKey);
+      }
+    }
+
+    function beep(freq = 660, dur = 0.08) {
+      if (!state.sound) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+
+    function setMsg(text, isErr = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.style.color = isErr ? "var(--bad)" : "var(--warn)";
+    }
+
+    function achPct() {
+      const unlocked = ACHIEVEMENTS.filter(a => a.check(state)).length;
+      return Math.round((unlocked / ACHIEVEMENTS.length) * 1000) / 10;
+    }
+
+    function estimateTopPct(score) {
+      if (score >= 1200) return "Top 1%";
+      if (score >= 800) return "Top 5%";
+      if (score >= 500) return "Top 15%";
+      if (score >= 250) return "Top 35%";
+      if (score > 0) return "Top 60%";
+      return "-";
+    }
+
+    function addScore(basePoints, reactionMs = null) {
+      const mult = DIFF_MULT[state.difficulty] || 1;
+      const pts = Math.max(10, Math.round(basePoints * mult));
+      sessionScore += pts;
+      streak += 1;
+      state.runs += 1;
+      if (streak > state.bestStreak) state.bestStreak = streak;
+      if (reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) {
+        state.bestMs = reactionMs;
+      }
+      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") {
+        state.playedHard = true;
+      }
+      if (!state.modesUsed.includes(state.game)) {
+        state.modesUsed.push(state.game);
+      }
+      if (sessionScore > state.maxScore) state.maxScore = sessionScore;
+      if (sessionScore > (state.bestByDiff[state.difficulty] || 0)) {
+        state.bestByDiff[state.difficulty] = sessionScore;
+      }
+      state.localScores.push({
+        player_name: (document.getElementById("playerName").value || state.playerName || "Player").trim().slice(0, 24),
+        difficulty: state.difficulty,
+        score: sessionScore,
+        best_reaction_ms: reactionMs,
+        achievement_pct: achPct(),
+        created_at: new Date().toISOString()
+      });
+      state.localScores.sort((a, b) => b.score - a.score);
+      state.localScores = state.localScores.slice(0, 20);
+      saveState();
+      renderAll();
+    }
+
+    function clearTimers() {
+      clearTimeout(timerId);
+      timerId = null;
+      stroopActive = false;
+      reflexPhase = "idle";
+      document.getElementById("arena").classList.remove("wait", "go");
+      document.querySelectorAll(".target").forEach(n => n.remove());
+    }
+
+    function startGame() {
+      clearTimers();
+      const arena = document.getElementById("arena");
+      if (state.game === "reflex") {
+        arena.classList.add("wait");
+        reflexPhase = "wait";
+        arena.innerHTML = `<div class="big">Tunggu Hijau...</div><div class="sub">Jangan klik terlalu cepat!</div>`;
+        const baseDelay = state.difficulty === "Nightmare" ? 900 : state.difficulty === "Hard" ? 1100 : 1400;
+        const delay = baseDelay + Math.random() * 2200;
+        timerId = setTimeout(() => {
+          reflexPhase = "go";
+          goTime = performance.now();
+          arena.classList.remove("wait");
+          arena.classList.add("go");
+          arena.innerHTML = `<div class="big">KLIK SEKARANG!</div>`;
+          beep(880, 0.08);
+        }, delay);
+      } else if (state.game === "stroop") {
+        stroopActive = true;
+        const colors = [
+          { name: "MERAH", hex: "#ef4444" },
+          { name: "HIJAU", hex: "#22c55e" },
+          { name: "BIRU", hex: "#38bdf8" },
+          { name: "KUNING", hex: "#facc15" }
+        ];
+        const word = colors[Math.floor(Math.random() * colors.length)];
+        const ink = colors[Math.floor(Math.random() * colors.length)];
+        stroopAnswer = ink.name;
+        arena.innerHTML = `
+          <div class="sub">Klik WARNA tintanya (bukan tulisannya)</div>
+          <div class="stroop-word" style="color:${ink.hex}">${word.name}</div>
+          <div class="row">
+            ${colors.map(c => `<button type="button" data-color="${c.name}">${c.name}</button>`).join("")}
+          </div>
+        `;
+        arena.querySelectorAll("button[data-color]").forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            if (!stroopActive) return;
+            if (btn.dataset.color === stroopAnswer) {
+              beep(740, 0.07);
+              addScore(100);
+              setMsg("Benar! Lanjut ronde berikutnya.");
+              startGame();
+            } else {
+              beep(220, 0.14);
+              streak = 0;
+              setMsg(`Salah! Jawaban: ${stroopAnswer}`);
+              renderIdleArena();
+            }
+          };
+        });
+        const limit = state.difficulty === "Nightmare" ? 1300 : state.difficulty === "Hard" ? 1700 : 2500;
+        timerId = setTimeout(() => {
+          if (!stroopActive) return;
+          streak = 0;
+          setMsg("Waktu habis!");
+          renderIdleArena();
+        }, limit);
+      } else {
+        targetLeft = state.difficulty === "Nightmare" ? 6 : state.difficulty === "Hard" ? 8 : 10;
+        spawnTarget();
+      }
+    }
+
+    function spawnTarget() {
+      const arena = document.getElementById("arena");
+      arena.innerHTML = `<div class="sub" style="position:absolute;top:10px;left:12px;">Sisa target: ${targetLeft}</div>`;
+      const size = state.difficulty === "Nightmare" ? 40 : 54;
+      const t = document.createElement("div");
+      t.className = "target";
+      t.style.width = `${size}px`;
+      t.style.height = `${size}px`;
+      t.style.left = `${Math.max(10, Math.random() * (arena.clientWidth - size - 20))}px`;
+      t.style.top = `${Math.max(36, Math.random() * (arena.clientHeight - size - 46))}px`;
+      t.onclick = (e) => {
+        e.stopPropagation();
+        beep(780, 0.05);
+        targetLeft -= 1;
+        if (targetLeft <= 0) {
+          addScore(220);
+          setMsg("Target cleared!");
+          renderIdleArena();
+        } else {
+          spawnTarget();
+        }
+      };
+      arena.appendChild(t);
+    }
+
+    function renderIdleArena() {
+      clearTimers();
+      const labels = {
+        reflex: ["Tes Refleks", "Klik saat arena berubah hijau."],
+        stroop: ["Tebak Warna", "Cocokkan warna tinta sebelum waktu habis."],
+        target: ["Klik Target", "Hancurkan semua lingkaran secepat mungkin."]
+      };
+      const [t, d] = labels[state.game];
+      document.getElementById("arena").innerHTML = `
+        <div class="big">${t}</div>
+        <div class="sub">${d}</div>
+        <div class="row" style="margin-top:14px;">
+          <button id="startBtn" type="button">Mulai</button>
+        </div>
+      `;
+      document.getElementById("startBtn").onclick = startGame;
+    }
+
+    function setBadge(online, label) {
+      const b = document.getElementById("connBadge");
+      b.textContent = label;
+      b.classList.toggle("online", online);
+    }
+
+    async function loadLeaderboard() {
+      const tbody = document.getElementById("lbBody");
+      if (lbTab === "local") {
+        setBadge(false, "Mode Offline (Lokal)");
+        const rows = state.localScores.slice(0, 10);
+        tbody.innerHTML = rows.length
+          ? rows.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.player_name)}</td><td>${r.difficulty}</td><td>${r.score}</td><td>${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td>${r.achievement_pct}%</td></tr>`).join("")
+          : `<tr><td colspan="6" class="sub">Belum ada skor lokal.</td></tr>`;
+        return;
+      }
+
+      const url = (state.sbUrl || "").replace(/\/+$/, "");
+      const key = (state.sbKey || "").trim();
+      if (!url || !key) {
+        setBadge(false, "Mode Offline (Lokal)");
+        tbody.innerHTML = `<tr><td colspan="6" class="sub">Supabase belum dikonfigurasi. Menampilkan mode offline.</td></tr>`;
+        return;
+      }
+
+      try {
+        const endpoint = `${url}/rest/v1/arcade_scores?select=player_name,difficulty,score,best_reaction_ms,achievement_pct&order=score.desc,created_at.asc&limit=10`;
+        const res = await fetch(endpoint, {
+          headers: { apikey: key, Authorization: `Bearer ${key}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setBadge(true, "Global Online (Supabase)");
+        tbody.innerHTML = data.length
+          ? data.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.player_name)}</td><td>${r.difficulty}</td><td>${r.score}</td><td>${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td>${r.achievement_pct}%</td></tr>`).join("")
+          : `<tr><td colspan="6" class="sub">Belum ada skor di server. Jadi yang pertama mengirim!</td></tr>`;
+      } catch (err) {
+        setBadge(false, "Mode Offline (Lokal)");
+        tbody.innerHTML = `<tr><td colspan="6" class="sub">Gagal memuat Global: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function submitGlobal() {
+      const url = (state.sbUrl || "").replace(/\/+$/, "");
+      const key = (state.sbKey || "").trim();
+      if (!url || !key) {
+        document.getElementById("lbGlobalTab").click();
+        return setMsg("Masukkan Supabase URL & Publishable/Anon Key terlebih dahulu.", true);
+      }
+      const name = (document.getElementById("playerName").value || state.playerName || "Player").trim().slice(0, 24);
+      state.playerName = name;
+      saveState();
+
+      const payload = {
+        player_name: name,
+        difficulty: state.difficulty,
+        score: Math.max(state.bestByDiff[state.difficulty] || 0, sessionScore),
+        best_reaction_ms: state.bestMs,
+        achievement_pct: achPct()
+      };
+
+      try {
+        const res = await fetch(`${url}/rest/v1/arcade_scores`, {
+          method: "POST",
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setMsg("Skor berhasil dikirim ke Global Leaderboard!");
+        lbTab = "global";
+        document.getElementById("lbLocalTab").classList.remove("active");
+        document.getElementById("lbGlobalTab").classList.add("active");
+        await loadLeaderboard();
+      } catch (err) {
+        setMsg(`Gagal submit: ${err.message}`, true);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function renderAll() {
+      document.getElementById("scoreVal").textContent = sessionScore;
+      document.getElementById("bestVal").textContent = state.bestByDiff[state.difficulty] || 0;
+      const pct = achPct();
+      document.getElementById("achPctVal").textContent = `${pct}%`;
+      document.getElementById("topPctVal").textContent = estimateTopPct(Math.max(state.bestByDiff[state.difficulty] || 0, sessionScore));
+      document.getElementById("muteBtn").textContent = `Sound: ${state.sound ? "ON" : "OFF"}`;
+      document.getElementById("diffSelect").value = state.difficulty;
+      document.getElementById("playerName").value = state.playerName;
+      document.getElementById("sbUrl").value = state.sbUrl;
+      document.getElementById("sbKey").value = state.sbKey;
+
+      document.getElementById("achList").innerHTML = ACHIEVEMENTS.map(a => {
+        const done = a.check(state);
+        return `<div class="ach ${done ? "done" : ""}"><strong>${done ? "✓ " : ""}${a.title}</strong><div class="sub">${a.desc}</div></div>`;
+      }).join("");
+
+      loadLeaderboard();
+    }
+
+    document.getElementById("arena").addEventListener("click", () => {
+      if (state.game !== "reflex") return;
+      if (reflexPhase === "wait") {
+        clearTimers();
+        streak = 0;
+        beep(200, 0.16);
+        setMsg("False start! Tunggu sampai hijau.");
+        renderIdleArena();
+      } else if (reflexPhase === "go") {
+        const ms = Math.round(performance.now() - goTime);
+        const base = Math.max(40, Math.round((360 - Math.min(ms, 320)) * 0.6));
+        beep(980, 0.08);
+        addScore(base, ms);
+        setMsg(`Refleks: ${ms} ms!`);
+        renderIdleArena();
+      }
+    });
+
+    ["reflex", "stroop", "target"].forEach(mode => {
+      document.getElementById("tab" + mode[0].toUpperCase() + mode.slice(1)).onclick = (e) => {
+        state.game = mode;
+        saveState();
+        document.querySelectorAll("#tabReflex, #tabStroop, #tabTarget").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        renderIdleArena();
+      };
+    });
+
+    document.getElementById("diffSelect").onchange = (e) => {
+      state.difficulty = e.target.value;
+      saveState();
+      renderAll();
+    };
+    document.getElementById("muteBtn").onclick = () => {
+      state.sound = !state.sound;
+      saveState();
+      renderAll();
+    };
+    document.getElementById("lbLocalTab").onclick = () => {
+      lbTab = "local";
+      document.getElementById("lbLocalTab").classList.add("active");
+      document.getElementById("lbGlobalTab").classList.remove("active");
+      loadLeaderboard();
+    };
+    document.getElementById("lbGlobalTab").onclick = () => {
+      lbTab = "global";
+      document.getElementById("lbGlobalTab").classList.add("active");
+      document.getElementById("lbLocalTab").classList.remove("active");
+      loadLeaderboard();
+    };
+    document.getElementById("saveSbBtn").onclick = () => {
+      state.sbUrl = document.getElementById("sbUrl").value.trim();
+      state.sbKey = document.getElementById("sbKey").value.trim();
+      state.sbCleared = !(state.sbUrl && state.sbKey);
+      saveState();
+      setMsg("Konfigurasi Supabase tersimpan.");
+      loadLeaderboard();
+    };
+    document.getElementById("resetSbBtn").onclick = () => {
+      state.sbUrl = INITIAL_SB_URL;
+      state.sbKey = INITIAL_SB_KEY;
+      state.sbCleared = false;
+      saveState();
+      renderAll();
+      setMsg(INITIAL_SB_KEY ? "Kembali ke konfigurasi default Supabase." : "Isi DEFAULT_SUPABASE_KEY di kode HTML untuk mengaktifkan default.");
+    };
+    document.getElementById("clearSbBtn").onclick = () => {
+      state.sbUrl = "";
+      state.sbKey = "";
+      state.sbCleared = true;
+      saveState();
+      renderAll();
+      setMsg("Konfigurasi Supabase dihapus (mode offline).");
+    };
+    document.getElementById("submitGlobalBtn").onclick = submitGlobal;
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "anti-ngantuk-arcade-v2-backup.json";
+      a.click();
+    };
+    document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+    document.getElementById("importFile").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const sb = resolveSupabaseConfig(parsed);
+        state = { ...state, ...parsed, ...sb, bestByDiff: { ...state.bestByDiff, ...(parsed.bestByDiff || {}) } };
+        saveState();
+        renderAll();
+        setMsg("Backup JSON berhasil di-import.");
+      } catch {
+        setMsg("File JSON tidak valid.", true);
+      }
+    };
+
+    renderIdleArena();
+    renderAll();
+  </script>
+</body>
+</html>
