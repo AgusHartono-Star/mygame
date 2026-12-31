@@ -244,7 +244,7 @@
       </div>
     </section>
 
-    <!-- NAVIGASI MULTI-PAGE (DESIGN AWAL) -->
+    <!-- NAVIGASI MULTI-PAGE -->
     <nav aria-label="Halaman Utama" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <button data-page="arcade" type="button" class="page-nav neon-card active-tab text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border">
         <div class="flex items-center gap-2">
@@ -263,8 +263,8 @@
           <h2 class="font-bold text-xs sm:text-sm text-white truncate">Leaderboard</h2>
         </div>
         <div class="mt-1 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">Runs</span>
-          <span id="navRunsCount" class="font-mono font-bold text-purple-300">0</span>
+          <span class="text-slate-500">Limit</span>
+          <span class="font-mono font-bold text-purple-300">Top 10</span>
         </div>
       </button>
 
@@ -328,7 +328,7 @@
       </div>
 
       <div id="arena" class="relative w-full min-h-[320px] sm:min-h-[350px] rounded-3xl border-2 arena-idle-reflex flex flex-col items-center justify-center p-6 text-center overflow-hidden cursor-pointer transition-all duration-150">
-        <div id="arenaContent" class="flex flex-col items-center justify-center gap-3">
+        <div class="flex flex-col items-center justify-center gap-3">
           <h3 id="arenaTitle" class="text-2xl sm:text-4xl font-extrabold text-white">Tes Refleks</h3>
           <p id="arenaDesc" class="text-sm text-slate-300 max-w-md">Fase idle merah-rose neon. Klik Mulai lalu tunggu sampai arena berubah hijau.</p>
           <button id="startBtn" type="button" class="mt-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-purple text-white font-extrabold shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
@@ -343,14 +343,14 @@
             Kirim Rekor Game Ini ke Global
           </button>
           <button id="goLbBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-cyber-border hover:border-cyber-cyan text-xs sm:text-sm font-bold transition">
-            Buka Leaderboard
+            Buka Leaderboard Game Ini
           </button>
         </div>
         <div id="statusMsg" class="text-xs sm:text-sm font-semibold text-cyber-yellow"></div>
       </div>
     </section>
 
-    <!-- PAGE 2: LEADERBOARD -->
+    <!-- PAGE 2: LEADERBOARD (TERPISAH PER GAME, TOP 10) -->
     <section id="page-leaderboard" class="page-panel hidden bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -361,10 +361,9 @@
             Local Best
           </button>
           <select id="lbGameFilter" class="px-3 py-2 rounded-xl bg-slate-900 border border-cyber-border text-xs font-bold text-slate-200">
-            <option value="ALL">Semua Game</option>
-            <option value="reflex">Tes Refleks</option>
-            <option value="stroop">Tebak Warna</option>
-            <option value="target">Klik Target</option>
+            <option value="reflex">LB Tes Refleks</option>
+            <option value="stroop">LB Tebak Warna</option>
+            <option value="target">LB Klik Target</option>
           </select>
         </div>
         <div class="flex items-center gap-2">
@@ -450,6 +449,7 @@
     const SUPABASE_URL = "https://thagsgdmwiszhuykjjmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_yrG9lliLiT6CFpVt9cpFgQ_WlF_vIwl";
     const STORAGE_KEY = "anti_ngantuk_v2_state";
+    const LB_LIMIT = 10;
 
     const GAME_META = {
       reflex: { label: "Tes Refleks", short: "Refleks", cls: "" },
@@ -502,7 +502,9 @@
     let state = loadState();
     let sessionScore = { reflex: 0, stroop: 0, target: 0 };
     let streak = 0, timerId = null, reflexPhase = "idle", goTime = 0, stroopActive = false, stroopAnswer = "", targetLeft = 0;
-    let lbTab = "global", lbGameFilter = "ALL", audioCtx = null;
+    let lbTab = "global";
+    let lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
+    let audioCtx = null;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -559,7 +561,9 @@
       streak += 1;
       state.runs += 1;
       if (streak > state.bestStreak) state.bestStreak = streak;
-      if (reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) state.bestMs = reactionMs;
+      if (g === "reflex" && reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) {
+        state.bestMs = reactionMs;
+      }
       if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.playedHard = true;
       if (!state.modesUsed.includes(g)) state.modesUsed.push(g);
       if (sessionScore[g] > state.maxScore) state.maxScore = sessionScore[g];
@@ -570,12 +574,12 @@
         game_mode: g,
         difficulty: state.difficulty,
         score: sessionScore[g],
-        best_reaction_ms: reactionMs,
+        best_reaction_ms: g === "reflex" ? reactionMs : null,
         achievement_pct: achPct(),
         created_at: new Date().toISOString()
       });
       state.localScores.sort((a, b) => b.score - a.score);
-      state.localScores = state.localScores.slice(0, 40);
+      state.localScores = state.localScores.slice(0, 30);
       saveState();
       renderUI();
     }
@@ -677,40 +681,43 @@
       arena.appendChild(dot);
     }
 
+    function getLbMode() {
+      return GAME_META[lbGameFilter] ? lbGameFilter : "reflex";
+    }
+
     function gameBadgeHtml(mode) {
       const key = GAME_META[mode] ? mode : "reflex";
       return `<span class="game-tag ${GAME_META[key].cls}">${GAME_META[key].short}</span>`;
     }
 
-    function filterRows(rows) {
-      if (lbGameFilter === "ALL") return rows;
-      return rows.filter(r => (r.game_mode || "reflex") === lbGameFilter);
-    }
-
     async function loadLeaderboard() {
       const tbody = document.getElementById("lbBody");
       const badge = document.getElementById("connBadge");
+      const mode = getLbMode();
+      document.getElementById("lbGameFilter").value = mode;
+
       if (lbTab === "local") {
-        badge.textContent = "Local Best";
+        badge.textContent = `Local • ${GAME_META[mode].short}`;
         badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border";
-        const rows = filterRows(state.localScores).slice(0, 15);
+        const rows = state.localScores.filter(r => r.game_mode === mode).slice(0, LB_LIMIT);
         tbody.innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor lokal untuk filter ini.</td></tr>`;
+          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.game_mode === "reflex" && r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
+          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor lokal untuk ${GAME_META[mode].label}.</td></tr>`;
         return;
       }
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores?select=*&order=score.desc,created_at.asc&limit=30`, {
+        const endpoint = `${SUPABASE_URL}/rest/v1/arcade_scores?select=*&game_mode=eq.${encodeURIComponent(mode)}&order=score.desc,created_at.asc&limit=${LB_LIMIT}`;
+        const res = await fetch(endpoint, {
           headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = filterRows(await res.json()).slice(0, 15);
-        badge.textContent = "Global Online (Supabase)";
+        const rows = (await res.json()).slice(0, LB_LIMIT);
+        badge.textContent = `Global • ${GAME_META[mode].short}`;
         badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/50";
         tbody.innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor global untuk filter ini.</td></tr>`;
+          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.game_mode === "reflex" && r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
+          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor global untuk ${GAME_META[mode].label}.</td></tr>`;
       } catch (err) {
         badge.textContent = "Offline Fallback";
         badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-rose-950/70 text-rose-300 border border-rose-500/50";
@@ -723,27 +730,27 @@
       const score = Math.max(state.bestByGame[g] || 0, sessionScore[g] || 0);
       const payload = {
         player_name: state.playerName,
+        game_mode: g,
         difficulty: state.difficulty,
         score,
-        best_reaction_ms: state.bestMs,
+        best_reaction_ms: g === "reflex" ? state.bestMs : null,
         achievement_pct: achPct()
       };
       try {
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
           method: "POST",
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ ...payload, game_mode: g })
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify(payload)
         });
-        if (!res.ok && res.status === 400) {
-          res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
-            method: "POST",
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-            body: JSON.stringify(payload)
-          });
-        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setStatus(`Rekor ${GAME_META[g].label} terkirim ke Global Leaderboard!`);
+        setStatus(`Rekor ${GAME_META[g].label} terkirim ke LB ${GAME_META[g].short}!`);
         lbTab = "global";
+        lbGameFilter = g;
         switchPage("leaderboard");
       } catch (err) {
         setStatus(`Gagal kirim: ${err.message}`, true);
@@ -757,7 +764,10 @@
       ["arcade", "leaderboard", "achievements", "profile"].forEach(p => {
         document.getElementById(`page-${p}`).classList.toggle("hidden", p !== page);
       });
-      if (page === "leaderboard") loadLeaderboard();
+      if (page === "leaderboard") {
+        lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
+        loadLeaderboard();
+      }
     }
 
     function renderUI() {
@@ -770,7 +780,6 @@
       document.getElementById("headerPlayerName").textContent = state.playerName;
       document.getElementById("navPlayerName").textContent = state.playerName;
       document.getElementById("navActiveMode").textContent = GAME_META[g].short;
-      document.getElementById("navRunsCount").textContent = state.runs;
       document.getElementById("navAchCount").textContent = `${unlocked}/${ACHIEVEMENTS.length}`;
       document.getElementById("headerAchPct").textContent = `${pct}%`;
       document.getElementById("headerAchBar").style.width = `${pct}%`;
@@ -822,10 +831,13 @@
 
     document.querySelectorAll(".page-nav").forEach(btn => { btn.onclick = () => switchPage(btn.dataset.page); });
     document.getElementById("btnQuickProfile").onclick = () => switchPage("profile");
-    document.getElementById("goLbBtn").onclick = () => switchPage("leaderboard");
+    document.getElementById("goLbBtn").onclick = () => {
+      lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
+      switchPage("leaderboard");
+    };
 
     document.querySelectorAll(".game-tab").forEach(btn => {
-      btn.onclick = () => { state.game = btn.dataset.game; saveState(); renderIdleArena(); renderUI(); };
+      btn.onclick = () => { state.game = btn.dataset.game; lbGameFilter = state.game; saveState(); renderIdleArena(); renderUI(); };
     });
 
     document.querySelectorAll(".diff-btn").forEach(btn => {
