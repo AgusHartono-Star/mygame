@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anti-Ngantuk Arcade</title>
+  <title>Anti-Ngantuk Arcade v2</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -38,31 +38,38 @@
   </script>
 
   <style>
-    /* Efek visual neon dan animasi halus khusus game */
+    /* Styling kustom untuk nuansa neon dark mode & animasi responsif */
     body {
       background-color: #070914;
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(176, 38, 255, 0.09) 0%, transparent 45%),
-        linear-gradient(rgba(30, 38, 74, 0.25) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(30, 38, 74, 0.25) 1px, transparent 1px);
+        radial-gradient(circle at 12% 10%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(176, 38, 255, 0.1) 0%, transparent 45%),
+        linear-gradient(rgba(30, 38, 74, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 38, 74, 0.22) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
     .neon-text-cyan {
-      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.3);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.25);
     }
 
     .neon-card {
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .neon-card.active-tab {
       border-color: #00f0ff;
       box-shadow: 0 0 20px rgba(0, 240, 255, 0.22);
+    }
+
+    .diff-btn.active {
+      background: linear-gradient(135deg, rgba(0,240,255,0.22), rgba(176,38,255,0.22));
+      border-color: #00f0ff;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
     }
 
     @keyframes popIn {
@@ -84,59 +91,72 @@
       100% { box-shadow: 0 0 0 24px rgba(57, 255, 20, 0); }
     }
 
-    .animate-pop {
-      animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .animate-shake {
-      animation: shake 0.28s ease-in-out;
-    }
-
-    .animate-pulse-green {
-      animation: pulseRing 1.1s infinite;
-    }
-
-    /* Transisi halus saat berpindah panel game */
-    .game-panel {
-      animation: fadeSlide 0.24s ease-out;
-    }
-
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    .animate-pop { animation: popIn 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-shake { animation: shake 0.26s ease-in-out; }
+    .animate-pulse-green { animation: pulseRing 1.05s infinite; }
+    .game-panel { animation: fadeSlide 0.22s ease-out; }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070914; }
+    ::-webkit-scrollbar-thumb { background: #1e264a; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
   </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col font-sans antialiased">
 
-  <!-- Header Utama -->
-  <header class="w-full max-w-5xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between gap-3">
+  <!-- =========================================================
+       HEADER UTAMA
+  ========================================================== -->
+  <header class="w-full max-w-6xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
       <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyber-cyan via-blue-500 to-cyber-purple flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-        <!-- Ikon Petir SVG -->
         <svg class="w-6 h-6 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
           <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
         </svg>
       </div>
       <div>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight neon-text-cyan text-white leading-tight">
-          Anti-Ngantuk <span class="text-cyber-cyan">Arcade</span>
-        </h1>
-        <p class="text-xs sm:text-sm text-slate-400">Mini-game cepat biar otak langsung melek!</p>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight neon-text-cyan text-white leading-tight">
+            Anti-Ngantuk <span class="text-cyber-cyan">Arcade</span>
+          </h1>
+          <span class="px-2 py-0.5 rounded-md bg-cyber-purple/25 border border-cyber-purple/50 text-[10px] font-mono font-bold text-purple-200">v2.0</span>
+        </div>
+        <p class="text-xs text-slate-400">Mini-game refleks, fokus & akurasi dengan achievement & leaderboard</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <!-- Tombol Reset Rekor -->
-      <button id="btnResetScores" title="Reset Rekor Lokal" class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-cyber-card border border-cyber-border hover:border-rose-500/60 hover:text-rose-300 text-slate-300 transition flex items-center gap-2 text-xs font-semibold">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-        </svg>
-        <span class="hidden sm:inline">Reset Rekor</span>
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Nama Pemain -->
+      <button id="btnPlayerName" class="px-3 py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60 text-xs font-semibold flex items-center gap-2 transition">
+        <span class="w-2 h-2 rounded-full bg-cyber-lime"></span>
+        <span id="displayPlayerName" class="max-w-[110px] truncate">Player</span>
       </button>
 
-      <!-- Tombol Mute / Unmute Suara -->
-      <button id="btnSound" class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/70 text-cyber-cyan transition flex items-center gap-2 text-xs font-semibold">
+      <!-- Tombol Export JSON -->
+      <button id="btnExport" title="Export Data JSON" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60 text-slate-300 hover:text-cyber-cyan transition flex items-center gap-1.5 text-xs font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        <span class="hidden md:inline">Export</span>
+      </button>
+
+      <!-- Tombol Import JSON -->
+      <label for="inputImport" title="Import Data JSON" class="cursor-pointer p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-lime/60 text-slate-300 hover:text-cyber-lime transition flex items-center gap-1.5 text-xs font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+        <span class="hidden md:inline">Import</span>
+        <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+
+      <!-- Tombol Mute / Unmute -->
+      <button id="btnSound" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/70 text-cyber-cyan transition flex items-center gap-1.5 text-xs font-semibold">
         <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
@@ -145,67 +165,121 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
           <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
         </svg>
-        <span id="soundLabel" class="hidden sm:inline">Suara ON</span>
+        <span id="soundLabel" class="hidden sm:inline">ON</span>
+      </button>
+
+      <!-- Tombol Reset -->
+      <button id="btnResetScores" title="Reset Semua Data Lokal" class="p-2.5 rounded-xl bg-cyber-card border border-cyber-border hover:border-rose-500/70 text-slate-400 hover:text-rose-400 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
       </button>
     </div>
   </header>
 
-  <!-- Kontainer Utama -->
-  <main class="w-full max-w-5xl mx-auto px-4 pb-10 flex-1 flex flex-col gap-5">
+  <!-- =========================================================
+       KONTEN UTAMA
+  ========================================================== -->
+  <main class="w-full max-w-6xl mx-auto px-4 pb-10 flex-1 flex flex-col gap-4">
 
-    <!-- Tab / Kartu Pilihan Game -->
-    <section aria-label="Pilih Mode Mini-Game" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <!-- Kartu 1: Tes Refleks -->
-      <button data-tab="reflex" class="tab-btn neon-card active-tab text-left p-4 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60 flex items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyber-lime shadow-[0_0_8px_#39ff14]"></span>
-            <h2 class="font-bold text-sm sm:text-base text-white">Tes Refleks</h2>
+    <!-- Bar Difficulty Selector + Mini Ringkasan Achievement -->
+    <section class="bg-cyber-card/90 border border-cyber-border rounded-2xl p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Difficulty:</span>
+        <button data-diff="easy" class="diff-btn px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-emerald-400/60">
+          Easy <span class="font-mono text-[10px] text-emerald-400">0.8x</span>
+        </button>
+        <button data-diff="normal" class="diff-btn active px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-cyber-cyan/60">
+          Normal <span class="font-mono text-[10px] text-cyber-cyan">1.0x</span>
+        </button>
+        <button data-diff="hard" class="diff-btn px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-amber-400/60">
+          Hard <span class="font-mono text-[10px] text-amber-400">1.35x</span>
+        </button>
+        <button data-diff="nightmare" class="diff-btn px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-rose-500/60">
+          Nightmare <span class="font-mono text-[10px] text-rose-400">1.75x</span>
+        </button>
+      </div>
+
+      <!-- Ringkasan Achievement & Percentile -->
+      <div class="flex items-center gap-3 text-xs">
+        <div class="flex-1 sm:flex-none min-w-[140px]">
+          <div class="flex justify-between text-[11px] font-semibold mb-1">
+            <span class="text-slate-400">Achievement</span>
+            <span id="headerAchPct" class="font-mono text-cyber-lime">0%</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Seberapa cepat tangan & matamu?</p>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="headerAchBar" class="h-full bg-gradient-to-r from-cyber-cyan via-cyber-lime to-cyber-yellow transition-all duration-300" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="text-right shrink-0">
-          <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Rekor</span>
-          <span id="cardBestReflex" class="font-mono text-sm font-bold text-cyber-lime">-</span>
+        <div class="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-cyber-border text-center shrink-0">
+          <span class="block text-[10px] text-slate-400 uppercase font-semibold">Est. Rank</span>
+          <span id="headerPercentile" class="font-mono text-xs font-extrabold text-cyber-yellow">Top 100%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigasi Tab Utama (3 Game + Achievement + Leaderboard) -->
+    <section aria-label="Navigasi Menu" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <button data-tab="reflex" class="tab-btn neon-card active-tab text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyber-lime shadow-[0_0_8px_#39ff14]"></span>
+          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Tes Refleks</h2>
+        </div>
+        <div class="mt-1 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">Rekor</span>
+          <span id="cardBestReflex" class="font-mono font-bold text-cyber-lime">-</span>
         </div>
       </button>
 
-      <!-- Kartu 2: Tebak Warna Cepat -->
-      <button data-tab="stroop" class="tab-btn neon-card text-left p-4 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-pink/60 flex items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyber-pink shadow-[0_0_8px_#ff2a85]"></span>
-            <h2 class="font-bold text-sm sm:text-base text-white">Tebak Warna Cepat</h2>
-          </div>
-          <p class="text-xs text-slate-400 mt-1">Fokus pada warna teks (30 detik)</p>
+      <button data-tab="stroop" class="tab-btn neon-card text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-pink/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyber-pink shadow-[0_0_8px_#ff2a85]"></span>
+          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Tebak Warna</h2>
         </div>
-        <div class="text-right shrink-0">
-          <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Rekor</span>
-          <span id="cardBestStroop" class="font-mono text-sm font-bold text-cyber-pink">0</span>
+        <div class="mt-1 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">Rekor</span>
+          <span id="cardBestStroop" class="font-mono font-bold text-cyber-pink">0</span>
         </div>
       </button>
 
-      <!-- Kartu 3: Klik Target -->
-      <button data-tab="aim" class="tab-btn neon-card text-left p-4 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60 flex items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-cyber-cyan shadow-[0_0_8px_#00f0ff]"></span>
-            <h2 class="font-bold text-sm sm:text-base text-white">Klik Target</h2>
-          </div>
-          <p class="text-xs text-slate-400 mt-1">Latih akurasi & kecepatan (20 detik)</p>
+      <button data-tab="aim" class="tab-btn neon-card text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyber-cyan shadow-[0_0_8px_#00f0ff]"></span>
+          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Klik Target</h2>
         </div>
-        <div class="text-right shrink-0">
-          <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Rekor</span>
-          <span id="cardBestAim" class="font-mono text-sm font-bold text-cyber-cyan">0</span>
+        <div class="mt-1 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">Rekor</span>
+          <span id="cardBestAim" class="font-mono font-bold text-cyber-cyan">0</span>
+        </div>
+      </button>
+
+      <button data-tab="achievements" class="tab-btn neon-card text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-yellow/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyber-yellow shadow-[0_0_8px_#ffe600]"></span>
+          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Achievement</h2>
+        </div>
+        <div class="mt-1 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">Selesai</span>
+          <span id="cardAchCount" class="font-mono font-bold text-cyber-yellow">0/8</span>
+        </div>
+      </button>
+
+      <button data-tab="leaderboard" class="tab-btn neon-card col-span-2 sm:col-span-1 text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border hover:border-cyber-purple/60">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyber-purple shadow-[0_0_8px_#b026ff]"></span>
+          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Leaderboard</h2>
+        </div>
+        <div class="mt-1 flex items-center justify-between text-[11px]">
+          <span class="text-slate-500">Runs</span>
+          <span id="cardRunsCount" class="font-mono font-bold text-purple-300">0</span>
         </div>
       </button>
     </section>
 
     <!-- =========================================================
-         GAME 1: TES REFLEKS (REACTION TIME)
+         GAME 1: TES REFLEKS
     ========================================================== -->
     <section id="panel-reflex" class="game-panel flex-1 flex flex-col gap-4">
-      <!-- Bar Statistik -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 text-center">
           <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Terakhir</span>
@@ -216,38 +290,36 @@
           <div id="reflexAvg" class="font-mono text-xl font-extrabold text-cyber-cyan mt-0.5">- ms</div>
         </div>
         <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Rekor Terbaik</span>
+          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Rekor (<span class="diff-label">Normal</span>)</span>
           <div id="reflexBest" class="font-mono text-xl font-extrabold text-cyber-lime mt-0.5">- ms</div>
         </div>
         <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Peringkat</span>
-          <div id="reflexRank" class="text-sm sm:text-base font-extrabold text-cyber-yellow mt-1.5 truncate">Siap Uji?</div>
+          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Est. Percentile</span>
+          <div id="reflexRank" class="text-sm font-extrabold text-cyber-yellow mt-1.5 truncate">Siap Uji?</div>
         </div>
       </div>
 
-      <!-- Area Klik / Tap Tes Refleks -->
-      <button id="reflexPad" class="relative w-full min-h-[300px] sm:min-h-[360px] rounded-3xl border-2 border-cyber-border bg-gradient-to-br from-slate-900 to-indigo-950/60 flex flex-col items-center justify-center p-6 text-center transition-colors duration-100 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyber-cyan">
-        <div id="reflexIcon" class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4">
+      <button id="reflexPad" class="relative w-full min-h-[290px] sm:min-h-[340px] rounded-3xl border-2 border-cyber-border bg-gradient-to-br from-slate-900 to-indigo-950/60 flex flex-col items-center justify-center p-6 text-center transition-colors duration-100 cursor-pointer focus:outline-none">
+        <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4">
           <svg class="w-8 h-8 text-cyber-cyan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
         </div>
         <h3 id="reflexTitle" class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Klik untuk Mulai</h3>
         <p id="reflexSubtitle" class="text-sm sm:text-base text-slate-300 mt-2 max-w-md">
-          Tunggu layar berubah dari <span class="text-rose-400 font-bold">merah</span> ke <span class="text-cyber-lime font-bold">hijau neon</span>, lalu klik/tap atau tekan <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs">Spasi</kbd> secepat mungkin!
+          Tunggu layar berubah ke <span class="text-cyber-lime font-bold">hijau neon</span>, lalu tap/klik atau tekan <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs">Spasi</kbd>. Mode <span class="text-cyber-cyan font-bold diff-label">Normal</span> aktif.
         </p>
       </button>
 
-      <!-- Riwayat Singkat -->
       <div class="bg-cyber-card/70 border border-cyber-border rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex items-center gap-2 text-slate-400">
-          <span class="font-semibold text-slate-300">5 Percobaan Terakhir:</span>
+        <div class="flex flex-wrap items-center gap-2 text-slate-400">
+          <span class="font-semibold text-slate-300">5 Terakhir:</span>
           <div id="reflexHistory" class="flex flex-wrap gap-1.5 font-mono">
             <span class="text-slate-500">Belum ada data</span>
           </div>
         </div>
         <button id="btnReflexClear" class="text-slate-400 hover:text-cyber-cyan transition font-semibold">
-          Bersihkan Riwayat Sesi
+          Bersihkan Sesi
         </button>
       </div>
     </section>
@@ -256,7 +328,6 @@
          GAME 2: TEBAK WARNA CEPAT (STROOP TEST)
     ========================================================== -->
     <section id="panel-stroop" class="game-panel hidden flex-1 flex flex-col gap-4">
-      <!-- Bar Statistik -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 text-center">
           <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Sisa Waktu</span>
@@ -271,46 +342,36 @@
           <div id="stroopCombo" class="font-mono text-xl font-extrabold text-cyber-pink mt-0.5">x0</div>
         </div>
         <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Rekor Terbaik</span>
+          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Rekor (<span class="diff-label">Normal</span>)</span>
           <div id="stroopBest" class="font-mono text-xl font-extrabold text-cyber-lime mt-0.5">0</div>
         </div>
       </div>
 
-      <!-- Arena Stroop -->
       <div id="stroopArena" class="relative w-full min-h-[340px] rounded-3xl border border-cyber-border bg-cyber-card p-6 flex flex-col items-center justify-between gap-6 overflow-hidden">
-        <!-- Progress Bar Waktu -->
         <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
           <div id="stroopProgress" class="h-full bg-gradient-to-r from-cyber-pink via-cyber-yellow to-cyber-lime transition-all duration-100" style="width: 100%"></div>
         </div>
 
-        <!-- Overlay Mulai / Selesai -->
         <div id="stroopOverlay" class="flex-1 flex flex-col items-center justify-center text-center py-6">
           <span class="px-3 py-1 rounded-full bg-cyber-pink/15 text-cyber-pink text-xs font-bold uppercase tracking-wider mb-3">
-            Uji Fokus Otak
+            Uji Fokus Otak · <span class="diff-label">Normal</span>
           </span>
           <h3 id="stroopOverlayTitle" class="text-2xl sm:text-3xl font-extrabold text-white">Tebak WARNA Tulisannya!</h3>
           <p id="stroopOverlayDesc" class="text-sm text-slate-400 mt-2 max-w-md">
-            Jangan tertipu oleh kata yang terbaca. Pilih tombol sesuai <span class="text-white font-semibold">warna tinta teks</span>. Tiap 5 combo beruntun dapat <span class="text-cyber-lime font-semibold">+2 detik bonus!</span>
+            Pilih tombol sesuai <span class="text-white font-semibold">warna tinta teks</span>. Tiap 5 combo beruntun dapat bonus waktu!
           </p>
           <button id="btnStroopStart" class="mt-6 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-cyber-pink to-cyber-purple text-white font-extrabold text-base shadow-lg shadow-pink-500/25 hover:scale-105 active:scale-95 transition">
-            Mulai Main (30 Detik)
+            Mulai Main
           </button>
         </div>
 
-        <!-- Tampilan Permainan Aktif -->
         <div id="stroopPlayArea" class="hidden flex-1 w-full flex flex-col items-center justify-center gap-6">
           <div class="text-center">
             <span class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Pilih warna teks ini:</span>
-            <div id="stroopWord" class="text-5xl sm:text-7xl font-black tracking-wider mt-3 transition-transform duration-100">
-              MERAH
-            </div>
+            <div id="stroopWord" class="text-5xl sm:text-7xl font-black tracking-wider mt-3 transition-transform duration-100">MERAH</div>
             <div id="stroopFeedback" class="h-6 mt-2 text-xs font-bold tracking-wide"></div>
           </div>
-
-          <!-- Tombol Pilihan Warna -->
-          <div id="stroopButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full max-w-2xl">
-            <!-- Diisi dinamis oleh JS -->
-          </div>
+          <div id="stroopButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-3 w-full max-w-2xl"></div>
         </div>
       </div>
     </section>
@@ -319,7 +380,6 @@
          GAME 3: KLIK TARGET (AIM TRAINER)
     ========================================================== -->
     <section id="panel-aim" class="game-panel hidden flex-1 flex flex-col gap-4">
-      <!-- Bar Statistik -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 text-center">
           <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Sisa Waktu</span>
@@ -343,42 +403,161 @@
         </div>
       </div>
 
-      <!-- Arena Aim Trainer -->
       <div id="aimArena" class="relative w-full h-[360px] sm:h-[420px] rounded-3xl border border-cyber-border bg-gradient-to-br from-[#0b1024] to-[#070a17] overflow-hidden cursor-crosshair">
-        <!-- Grid halus dekoratif -->
         <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#00f0ff 1px, transparent 1px); background-size: 28px 28px;"></div>
 
-        <!-- Overlay Mulai / Selesai -->
         <div id="aimOverlay" class="relative z-10 w-full h-full flex flex-col items-center justify-center text-center p-6 bg-cyber-bg/75 backdrop-blur-sm">
           <span class="px-3 py-1 rounded-full bg-cyber-cyan/15 text-cyber-cyan text-xs font-bold uppercase tracking-wider mb-3">
-            Refleks & Akurasi
+            Refleks & Akurasi · <span class="diff-label">Normal</span>
           </span>
           <h3 id="aimOverlayTitle" class="text-2xl sm:text-3xl font-extrabold text-white">Klik Target Neon!</h3>
           <p id="aimOverlayDesc" class="text-sm text-slate-300 mt-2 max-w-md">
-            Target akan muncul acak dengan ukuran bervariasi dan menghilang cepat. Semakin kecil target & semakin tinggi combo, semakin besar poinnya!
+            Ukuran & kecepatan target menyesuaikan level difficulty. Semakin kecil target & tinggi combo, semakin besar poinnya!
           </p>
           <button id="btnAimStart" class="mt-6 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-cyber-cyan to-blue-500 text-slate-950 font-extrabold text-base shadow-lg shadow-cyan-500/25 hover:scale-105 active:scale-95 transition">
             Mulai Main (20 Detik)
           </button>
         </div>
 
-        <!-- Target akan muncul di sini -->
         <div id="aimTargetLayer" class="absolute inset-0 hidden"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PANEL 4: ACHIEVEMENTS & PERCENTILE
+    ========================================================== -->
+    <section id="panel-achievements" class="game-panel hidden flex-1 flex flex-col gap-4">
+      <div class="bg-cyber-card border border-cyber-border rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">Achievement & Persentase Rekor</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Selesaikan tantangan di berbagai mode difficulty untuk menaikkan Completion % dan Percentile Rank.</p>
+        </div>
+        <div class="flex items-center gap-4 shrink-0">
+          <div class="text-right">
+            <span class="block text-[11px] text-slate-400 uppercase font-semibold">Completion</span>
+            <span id="achPanelPct" class="font-mono text-2xl font-black text-cyber-lime">0%</span>
+          </div>
+          <div class="w-px h-10 bg-cyber-border"></div>
+          <div class="text-right">
+            <span class="block text-[11px] text-slate-400 uppercase font-semibold">Est. Percentile</span>
+            <span id="achPanelRank" class="font-mono text-2xl font-black text-cyber-yellow">Top 100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="achievementGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Diisi dinamis oleh JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PANEL 5: LEADERBOARD (LOCAL BEST & GLOBAL SUPABASE)
+    ========================================================== -->
+    <section id="panel-leaderboard" class="game-panel hidden flex-1 flex flex-col gap-4">
+      <div class="bg-cyber-card border border-cyber-border rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 bg-slate-900/80 p-1 rounded-2xl border border-cyber-border">
+            <button id="lbTabLocal" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyber-cyan text-slate-950 transition">
+              Local Best
+            </button>
+            <button id="lbTabGlobal" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
+              Global (Supabase)
+            </button>
+          </div>
+          <span id="lbStatusBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border">
+            Mode Offline (Lokal)
+          </span>
+        </div>
+
+        <!-- Konten Local Leaderboard -->
+        <div id="lbLocalView" class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="text-slate-400 border-b border-cyber-border text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-2">#</th>
+                <th class="py-2.5 px-2">Pemain</th>
+                <th class="py-2.5 px-2">Game</th>
+                <th class="py-2.5 px-2">Difficulty</th>
+                <th class="py-2.5 px-2 text-right">Skor</th>
+                <th class="py-2.5 px-2 text-right hidden sm:table-cell">Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="lbLocalBody" class="divide-y divide-cyber-border/50 font-mono">
+              <tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">Belum ada riwayat permainan. Mainkan salah satu game untuk masuk papan skor!</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Konten Global Leaderboard (Supabase Opsional) -->
+        <div id="lbGlobalView" class="hidden flex flex-col gap-4">
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-cyber-border">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-cyber-cyan mb-2">Konfigurasi Supabase (Opsional)</h4>
+            <p class="text-xs text-slate-400 mb-3">
+              Masukkan <strong>Project URL</strong> & <strong>Anon Key</strong> untuk sinkronisasi tabel <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyber-yellow">arcade_scores</code>. Jika dikosongkan, game tetap aman berjalan 100% offline.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-xs text-white focus:outline-none focus:border-cyber-cyan" />
+              <input id="sbKey" type="password" placeholder="Anon Public Key (eyJ...)" class="w-full px-3.5 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-xs text-white focus:outline-none focus:border-cyber-cyan" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-3">
+              <button id="btnSaveSb" class="px-4 py-2 rounded-xl bg-cyber-cyan text-slate-950 text-xs font-extrabold hover:brightness-110 transition">
+                Simpan & Muat
+              </button>
+              <button id="btnSyncSb" class="px-4 py-2 rounded-xl bg-cyber-purple/25 border border-cyber-purple/60 text-purple-200 text-xs font-bold hover:bg-cyber-purple/40 transition">
+                Kirim Rekor Terbaik
+              </button>
+              <button id="btnClearSb" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-rose-400 transition">
+                Hapus Config
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="text-slate-400 border-b border-cyber-border text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-2">#</th>
+                  <th class="py-2.5 px-2">Pemain</th>
+                  <th class="py-2.5 px-2">Difficulty</th>
+                  <th class="py-2.5 px-2 text-right">Skor</th>
+                  <th class="py-2.5 px-2 text-right">Refleks</th>
+                  <th class="py-2.5 px-2 text-right">Ach %</th>
+                </tr>
+              </thead>
+              <tbody id="lbGlobalBody" class="divide-y divide-cyber-border/50 font-mono">
+                <tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">Supabase belum dikonfigurasi. Menampilkan mode offline.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Toast Notifikasi Kecil -->
+  <!-- Toast Notifikasi -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-2xl bg-slate-900/95 border border-cyber-cyan/50 text-white text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-200 z-50">
     Pesan
   </div>
 
-  <!-- Modal Konfirmasi Reset (tanpa confirm()/alert()) -->
+  <!-- Modal Ubah Nama Pemain -->
+  <div id="nameModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-cyber-card border border-cyber-border rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+      <h4 class="text-lg font-extrabold text-white">Nama Pemain</h4>
+      <p class="text-xs text-slate-400 mt-1">Digunakan untuk Leaderboard Lokal & Global.</p>
+      <input id="inputPlayerName" type="text" maxlength="20" placeholder="Masukkan nickname..." class="w-full mt-4 px-4 py-2.5 rounded-xl bg-cyber-bg border border-cyber-border text-sm text-white focus:outline-none focus:border-cyber-cyan" />
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button id="btnCancelName" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Batal</button>
+        <button id="btnSaveName" class="py-2.5 rounded-xl bg-cyber-cyan text-slate-950 text-xs font-extrabold transition">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Reset -->
   <div id="resetModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-cyber-card border border-cyber-border rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
-      <h4 class="text-lg font-extrabold text-white">Reset Semua Rekor?</h4>
-      <p class="text-xs sm:text-sm text-slate-400 mt-2">Semua skor tertinggi yang tersimpan di browser ini akan dihapus.</p>
+      <h4 class="text-lg font-extrabold text-white">Reset Semua Data Lokal?</h4>
+      <p class="text-xs sm:text-sm text-slate-400 mt-2">Rekor, achievement, dan riwayat leaderboard lokal di browser ini akan dihapus.</p>
       <div class="grid grid-cols-2 gap-3 mt-5">
         <button id="btnCancelReset" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Batal</button>
         <button id="btnConfirmReset" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition">Ya, Reset</button>
@@ -388,108 +567,112 @@
 
   <script>
     /* =====================================================================
-       1. SISTEM SUARA (Web Audio API - Tanpa File Eksternal)
+       1. KONFIGURASI DIFFICULTY & MULTIPLIER
+    ===================================================================== */
+    const DIFFICULTIES = {
+      easy:      { label: 'Easy',      mult: 0.8,  reflexMin: 1800, reflexSpan: 2200, stroopTime: 35, stroopPenalty: 1.0, stroopBonus: 2.5, targetMin: 48, targetSpan: 34, targetLife: 1850, fakeProb: 0.60 },
+      normal:    { label: 'Normal',    mult: 1.0,  reflexMin: 1400, reflexSpan: 2600, stroopTime: 30, stroopPenalty: 1.5, stroopBonus: 2.0, targetMin: 38, targetSpan: 32, targetLife: 1450, fakeProb: 0.78 },
+      hard:      { label: 'Hard',      mult: 1.35, reflexMin: 1100, reflexSpan: 2800, stroopTime: 25, stroopPenalty: 2.2, stroopBonus: 1.5, targetMin: 30, targetSpan: 26, targetLife: 1100, fakeProb: 0.86 },
+      nightmare: { label: 'Nightmare', mult: 1.75, reflexMin: 800,  reflexSpan: 3100, stroopTime: 20, stroopPenalty: 3.0, stroopBonus: 1.2, targetMin: 24, targetSpan: 20, targetLife: 820,  fakeProb: 0.92 },
+    };
+
+    /* =====================================================================
+       2. DAFTAR 8 ACHIEVEMENT OTOMATIS
+    ===================================================================== */
+    const ACHIEVEMENTS = [
+      { id: 'first_blood',    title: 'First Blood',     desc: 'Selesaikan minimal 1 permainan.',                    icon: '⚡' },
+      { id: 'sub_200',        title: 'Sub-200ms',       desc: 'Raih waktu refleks di bawah 200 ms.',                icon: '🚀' },
+      { id: 'sub_150',        title: 'Sub-150ms Ninja', desc: 'Raih waktu refleks di bawah 150 ms.',                icon: '🥷' },
+      { id: 'streak_5',       title: 'Streak 5',        desc: 'Capai combo x5 di Tebak Warna atau Klik Target.',    icon: '🔥' },
+      { id: 'stroop_master',  title: 'Stroop Master',   desc: 'Raih skor >= 180 di Tebak Warna Cepat.',             icon: '🧠' },
+      { id: 'target_hunter',  title: 'Target Hunter',   desc: 'Raih skor >= 250 di Klik Target.',                   icon: '🎯' },
+      { id: 'hardcore_play',  title: 'Hardcore Player', desc: 'Main & catat skor di mode Hard atau Nightmare.',     icon: '💀' },
+      { id: 'accuracy_god',   title: 'Akurasi Tajam',   desc: 'Selesaikan Klik Target dengan akurasi >= 90%.',      icon: '💎' },
+    ];
+
+    /* =====================================================================
+       3. SISTEM SUARA (Web Audio API)
     ===================================================================== */
     const SoundFX = {
       ctx: null,
       enabled: true,
-
       init() {
         if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       },
-
-      tone(freq, duration = 0.08, type = 'sine', volume = 0.12, endFreq = null) {
+      tone(freq, dur = 0.08, type = 'sine', vol = 0.11, endFreq = null) {
         if (!this.enabled) return;
         this.init();
         if (!this.ctx) return;
-
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
-        if (endFreq) {
-          osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-        }
-
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur);
       },
-
-      click() { this.tone(520, 0.05, 'triangle', 0.09); },
-      go() { this.tone(660, 0.12, 'sine', 0.16, 980); },
-      correct() {
-        this.tone(587.33, 0.07, 'sine', 0.12);
-        setTimeout(() => this.tone(880, 0.11, 'sine', 0.13), 55);
-      },
-      wrong() { this.tone(180, 0.18, 'sawtooth', 0.11, 110); },
-      hit() { this.tone(740, 0.06, 'triangle', 0.13, 1080); },
-      miss() { this.tone(220, 0.09, 'square', 0.06, 150); },
-      bonus() {
-        this.tone(523.25, 0.07, 'sine', 0.12);
-        setTimeout(() => this.tone(659.25, 0.07, 'sine', 0.12), 60);
-        setTimeout(() => this.tone(1046.5, 0.14, 'sine', 0.14), 120);
-      },
-      finish() {
-        this.tone(440, 0.1, 'triangle', 0.12);
-        setTimeout(() => this.tone(554.37, 0.1, 'triangle', 0.12), 90);
-        setTimeout(() => this.tone(659.25, 0.18, 'triangle', 0.14), 180);
-      }
+      click()   { this.tone(520, 0.05, 'triangle', 0.08); },
+      go()      { this.tone(660, 0.12, 'sine', 0.15, 980); },
+      correct() { this.tone(587, 0.06, 'sine', 0.11); setTimeout(() => this.tone(880, 0.1, 'sine', 0.12), 55); },
+      wrong()   { this.tone(180, 0.18, 'sawtooth', 0.11, 110); },
+      hit()     { this.tone(740, 0.06, 'triangle', 0.12, 1080); },
+      miss()    { this.tone(220, 0.09, 'square', 0.06, 150); },
+      bonus()   { this.tone(523, 0.07, 'sine', 0.12); setTimeout(() => this.tone(659, 0.07, 'sine', 0.12), 60); setTimeout(() => this.tone(1046, 0.14, 'sine', 0.14), 120); },
+      finish()  { this.tone(440, 0.1, 'triangle', 0.11); setTimeout(() => this.tone(554, 0.1, 'triangle', 0.11), 85); setTimeout(() => this.tone(659, 0.18, 'triangle', 0.13), 170); },
     };
 
     /* =====================================================================
-       2. PENYIMPANAN SKOR TERTINGGI LOKAL (localStorage)
+       4. STATE & STORAGE (localStorage + Export/Import JSON)
     ===================================================================== */
-    const STORAGE_KEY = 'anti_ngantuk_arcade_v1';
-    const defaultScores = {
-      reflexBest: null, // dalam ms (lebih kecil lebih baik)
-      stroopBest: 0,
-      aimBest: 0,
-      soundEnabled: true
-    };
+    const STORAGE_KEY = 'anti_ngantuk_arcade_v2';
+    const makeEmptyDiffBests = () => ({
+      easy:      { reflex: null, stroop: 0, aim: 0 },
+      normal:    { reflex: null, stroop: 0, aim: 0 },
+      hard:      { reflex: null, stroop: 0, aim: 0 },
+      nightmare: { reflex: null, stroop: 0, aim: 0 },
+    });
 
-    let saved = { ...defaultScores };
+    const createDefaultData = () => ({
+      playerName: 'Player',
+      soundEnabled: true,
+      difficulty: 'normal',
+      bests: makeEmptyDiffBests(),
+      achievements: [],
+      runs: [], // { name, game, diff, score, detail, ts }
+      supabase: { url: '', key: '' },
+    });
+
+    let data = createDefaultData();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) saved = { ...defaultScores, ...JSON.parse(raw) };
-    } catch (e) {
-      saved = { ...defaultScores };
-    }
-
-    SoundFX.enabled = saved.soundEnabled !== false;
-
-    function persistScores() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      } catch (e) {
-        // Abaikan jika storage penuh / diblokir
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        data = {
+          ...createDefaultData(),
+          ...parsed,
+          bests: { ...makeEmptyDiffBests(), ...(parsed.bests || {}) },
+          supabase: { url: '', key: '', ...(parsed.supabase || {}) },
+          achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+          runs: Array.isArray(parsed.runs) ? parsed.runs : [],
+        };
       }
-      renderBestScores();
+    } catch (e) {
+      data = createDefaultData();
     }
 
-    function renderBestScores() {
-      const rText = saved.reflexBest !== null ? `${saved.reflexBest} ms` : '-';
-      document.getElementById('cardBestReflex').textContent = rText;
-      document.getElementById('reflexBest').textContent = rText;
+    SoundFX.enabled = data.soundEnabled !== false;
+    let currentDiff = DIFFICULTIES[data.difficulty] ? data.difficulty : 'normal';
 
-      document.getElementById('cardBestStroop').textContent = saved.stroopBest;
-      document.getElementById('stroopBest').textContent = saved.stroopBest;
-
-      document.getElementById('cardBestAim').textContent = saved.aimBest;
-      document.getElementById('aimBest').textContent = saved.aimBest;
+    function saveData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      refreshAllUI();
     }
 
     function showToast(msg) {
@@ -501,34 +684,286 @@
       toast._t = setTimeout(() => {
         toast.classList.add('opacity-0', 'translate-y-2');
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2200);
+      }, 2400);
+    }
+
+    /* =====================================================================
+       5. ESTIMASI PERCENTILE & ACHIEVEMENT ENGINE
+    ===================================================================== */
+    function getBestOverallReflex() {
+      const vals = Object.values(data.bests).map(b => b.reflex).filter(v => v !== null);
+      return vals.length ? Math.min(...vals) : null;
+    }
+
+    function getBestOverallScore() {
+      let max = 0;
+      Object.values(data.bests).forEach(b => {
+        max = Math.max(max, b.stroop || 0, b.aim || 0);
+      });
+      return max;
+    }
+
+    function estimateReactionPercentile(ms) {
+      if (ms === null) return 100;
+      if (ms <= 130) return 1;
+      if (ms <= 160) return 3;
+      if (ms <= 190) return 8;
+      if (ms <= 220) return 18;
+      if (ms <= 260) return 35;
+      if (ms <= 310) return 58;
+      if (ms <= 380) return 78;
+      return 92;
+    }
+
+    function estimateOverallPercentile() {
+      const bestMs = getBestOverallReflex();
+      const bestScore = getBestOverallScore();
+      const achPct = (data.achievements.length / ACHIEVEMENTS.length) * 100;
+
+      if (bestMs === null && bestScore === 0) return 100;
+      const rRank = estimateReactionPercentile(bestMs);
+      const sRank = bestScore >= 400 ? 3 : bestScore >= 280 ? 12 : bestScore >= 180 ? 28 : bestScore >= 100 ? 50 : 75;
+      const combined = Math.round(rRank * 0.5 + sRank * 0.35 + (100 - achPct) * 0.15);
+      return Math.max(1, Math.min(99, combined));
+    }
+
+    function unlockAchievement(id) {
+      if (data.achievements.includes(id)) return false;
+      data.achievements.push(id);
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (ach) {
+        SoundFX.bonus();
+        showToast(`Achievement Unlocked: ${ach.icon} ${ach.title}!`);
+      }
+      return true;
+    }
+
+    function recordRun(game, rawScore, detail = '') {
+      const diffLabel = DIFFICULTIES[currentDiff].label;
+      data.runs.unshift({
+        name: data.playerName || 'Player',
+        game,
+        diff: currentDiff,
+        diffLabel,
+        score: rawScore,
+        detail,
+        ts: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (data.runs.length > 30) data.runs = data.runs.slice(0, 30);
+
+      unlockAchievement('first_blood');
+      if (currentDiff === 'hard' || currentDiff === 'nightmare') {
+        unlockAchievement('hardcore_play');
+      }
+      saveData();
+    }
+
+    /* =====================================================================
+       6. RENDER UI GLOBAL
+    ===================================================================== */
+    function refreshAllUI() {
+      const b = data.bests[currentDiff];
+      const rText = b.reflex !== null ? `${b.reflex} ms` : '-';
+      document.getElementById('cardBestReflex').textContent = rText;
+      document.getElementById('reflexBest').textContent = rText;
+
+      document.getElementById('cardBestStroop').textContent = b.stroop || 0;
+      document.getElementById('stroopBest').textContent = b.stroop || 0;
+
+      document.getElementById('cardBestAim').textContent = b.aim || 0;
+      document.getElementById('aimBest').textContent = b.aim || 0;
+
+      document.getElementById('displayPlayerName').textContent = data.playerName || 'Player';
+      document.getElementById('cardRunsCount').textContent = data.runs.length;
+
+      // Label Difficulty
+      document.querySelectorAll('.diff-label').forEach(el => {
+        el.textContent = DIFFICULTIES[currentDiff].label;
+      });
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.diff === currentDiff);
+      });
+
+      // Achievement & Percentile
+      const achCount = data.achievements.length;
+      const achPct = Math.round((achCount / ACHIEVEMENTS.length) * 100);
+      const estTop = estimateOverallPercentile();
+
+      document.getElementById('cardAchCount').textContent = `${achCount}/${ACHIEVEMENTS.length}`;
+      document.getElementById('headerAchPct').textContent = `${achPct}%`;
+      document.getElementById('headerAchBar').style.width = `${achPct}%`;
+      document.getElementById('headerPercentile').textContent = `Top ${estTop}%`;
+
+      document.getElementById('achPanelPct').textContent = `${achPct}%`;
+      document.getElementById('achPanelRank').textContent = `Top ${estTop}%`;
+
+      renderAchievements();
+      renderLocalLeaderboard();
+      updateSoundUI();
+    }
+
+    function renderAchievements() {
+      const grid = document.getElementById('achievementGrid');
+      grid.innerHTML = ACHIEVEMENTS.map(a => {
+        const unlocked = data.achievements.includes(a.id);
+        return `
+          <div class="p-4 rounded-2xl border transition ${unlocked
+            ? 'bg-gradient-to-br from-cyber-card to-emerald-950/35 border-cyber-lime/50 shadow-[0_0_16px_rgba(57,255,20,0.12)]'
+            : 'bg-cyber-card/60 border-cyber-border opacity-60'}">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-2xl">${a.icon}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${unlocked ? 'bg-cyber-lime/20 text-cyber-lime' : 'bg-slate-800 text-slate-400'}">
+                ${unlocked ? 'Terbuka' : 'Terkunci'}
+              </span>
+            </div>
+            <h4 class="font-bold text-sm text-white mt-3">${a.title}</h4>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${a.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLocalLeaderboard() {
+      const body = document.getElementById('lbLocalBody');
+      if (data.runs.length === 0) {
+        body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">Belum ada riwayat permainan. Mainkan salah satu game untuk masuk papan skor!</td></tr>`;
+        return;
+      }
+
+      const sorted = [...data.runs].sort((a, b) => b.score - a.score).slice(0, 15);
+      body.innerHTML = sorted.map((r, i) => `
+        <tr class="hover:bg-white/5 transition">
+          <td class="py-2.5 px-2 font-bold ${i === 0 ? 'text-cyber-yellow' : 'text-slate-400'}">${i + 1}</td>
+          <td class="py-2.5 px-2 font-sans font-semibold text-white truncate max-w-[120px]">${escapeHtml(r.name)}</td>
+          <td class="py-2.5 px-2 text-slate-300 font-sans">${r.game}</td>
+          <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] text-cyber-cyan">${r.diffLabel}</span></td>
+          <td class="py-2.5 px-2 text-right font-bold text-cyber-lime">${r.score}${r.detail ? ` <span class="text-[10px] text-slate-400">(${r.detail})</span>` : ''}</td>
+          <td class="py-2.5 px-2 text-right text-slate-500 hidden sm:table-cell">${r.ts || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
     function updateSoundUI() {
-      const onIcon = document.getElementById('iconSoundOn');
-      const offIcon = document.getElementById('iconSoundOff');
-      const label = document.getElementById('soundLabel');
-      if (SoundFX.enabled) {
-        onIcon.classList.remove('hidden');
-        offIcon.classList.add('hidden');
-        label.textContent = 'Suara ON';
-      } else {
-        onIcon.classList.add('hidden');
-        offIcon.classList.remove('hidden');
-        label.textContent = 'Suara OFF';
-      }
+      document.getElementById('iconSoundOn').classList.toggle('hidden', !SoundFX.enabled);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', SoundFX.enabled);
+      document.getElementById('soundLabel').textContent = SoundFX.enabled ? 'ON' : 'OFF';
     }
+
+    /* =====================================================================
+       7. KONTROL GLOBAL (Difficulty, Tab, Sound, Name, Export/Import, Reset)
+    ===================================================================== */
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        currentDiff = btn.dataset.diff;
+        data.difficulty = currentDiff;
+        stopStroopGame(true);
+        stopAimGame(true);
+        resetReflexToIdle();
+        saveData();
+        showToast(`Difficulty diubah ke ${DIFFICULTIES[currentDiff].label} (${DIFFICULTIES[currentDiff].mult}x)`);
+      });
+    });
+
+    let activeTab = 'reflex';
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabId = btn.dataset.tab;
+        if (activeTab === tabId) return;
+        SoundFX.click();
+        activeTab = tabId;
+        stopStroopGame(true);
+        stopAimGame(true);
+        resetReflexToIdle();
+
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active-tab', b.dataset.tab === tabId));
+        ['reflex', 'stroop', 'aim', 'achievements', 'leaderboard'].forEach(id => {
+          document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== tabId);
+        });
+      });
+    });
 
     document.getElementById('btnSound').addEventListener('click', () => {
       SoundFX.enabled = !SoundFX.enabled;
-      saved.soundEnabled = SoundFX.enabled;
-      updateSoundUI();
-      persistScores();
+      data.soundEnabled = SoundFX.enabled;
+      saveData();
       if (SoundFX.enabled) SoundFX.click();
-      showToast(SoundFX.enabled ? 'Efek suara aktif' : 'Efek suara dimatikan');
+      showToast(SoundFX.enabled ? 'Suara aktif' : 'Suara dimatikan');
     });
 
-    // Modal Reset Skor
+    // Modal Nama Pemain
+    const nameModal = document.getElementById('nameModal');
+    const inputPlayerName = document.getElementById('inputPlayerName');
+    document.getElementById('btnPlayerName').addEventListener('click', () => {
+      SoundFX.click();
+      inputPlayerName.value = data.playerName || 'Player';
+      nameModal.classList.remove('hidden');
+      nameModal.classList.add('flex');
+      inputPlayerName.focus();
+    });
+    document.getElementById('btnCancelName').addEventListener('click', () => {
+      nameModal.classList.add('hidden');
+      nameModal.classList.remove('flex');
+    });
+    document.getElementById('btnSaveName').addEventListener('click', () => {
+      const val = inputPlayerName.value.trim().slice(0, 20);
+      data.playerName = val || 'Player';
+      saveData();
+      nameModal.classList.add('hidden');
+      nameModal.classList.remove('flex');
+      SoundFX.correct();
+      showToast(`Nama pemain: ${data.playerName}`);
+    });
+
+    // Export JSON
+    document.getElementById('btnExport').addEventListener('click', () => {
+      SoundFX.click();
+      const exportPayload = { ...data, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anti-ngantuk-arcade-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Data berhasil di-export ke JSON');
+    });
+
+    // Import JSON
+    document.getElementById('inputImport').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (typeof parsed !== 'object' || !parsed) throw new Error('Format tidak valid');
+          data = {
+            ...createDefaultData(),
+            ...parsed,
+            bests: { ...makeEmptyDiffBests(), ...(parsed.bests || {}) },
+            supabase: { url: '', key: '', ...(parsed.supabase || {}) },
+            achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+            runs: Array.isArray(parsed.runs) ? parsed.runs : [],
+          };
+          currentDiff = DIFFICULTIES[data.difficulty] ? data.difficulty : 'normal';
+          saveData();
+          SoundFX.bonus();
+          showToast('Data JSON berhasil di-import!');
+        } catch (err) {
+          SoundFX.wrong();
+          showToast('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset Modal
     const resetModal = document.getElementById('resetModal');
     document.getElementById('btnResetScores').addEventListener('click', () => {
       SoundFX.click();
@@ -540,90 +975,41 @@
       resetModal.classList.remove('flex');
     });
     document.getElementById('btnConfirmReset').addEventListener('click', () => {
-      saved.reflexBest = null;
-      saved.stroopBest = 0;
-      saved.aimBest = 0;
+      const keepSb = data.supabase;
+      data = createDefaultData();
+      data.supabase = keepSb;
       reflexTimes = [];
-      updateReflexStats();
-      persistScores();
+      updateReflexStats(null);
+      saveData();
       resetModal.classList.add('hidden');
       resetModal.classList.remove('flex');
       SoundFX.correct();
-      showToast('Semua rekor lokal berhasil direset');
+      showToast('Semua data lokal telah direset');
     });
 
     /* =====================================================================
-       3. NAVIGASI TAB
-    ===================================================================== */
-    let activeTab = 'reflex';
-    const tabBtns = document.querySelectorAll('.tab-btn');
-
-    function switchTab(tabId) {
-      if (activeTab === tabId) return;
-      SoundFX.click();
-      activeTab = tabId;
-
-      // Hentikan timer game lain agar rapi
-      stopStroopGame(true);
-      stopAimGame(true);
-      resetReflexToIdle();
-
-      tabBtns.forEach(btn => {
-        btn.classList.toggle('active-tab', btn.dataset.tab === tabId);
-      });
-
-      ['reflex', 'stroop', 'aim'].forEach(id => {
-        const panel = document.getElementById(`panel-${id}`);
-        if (id === tabId) {
-          panel.classList.remove('hidden');
-        } else {
-          panel.classList.add('hidden');
-        }
-      });
-    }
-
-    tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    /* =====================================================================
-       4. GAME 1: TES REFLEKS (REACTION TIME)
+       8. GAME 1: TES REFLEKS
     ===================================================================== */
     const reflexPad = document.getElementById('reflexPad');
     const reflexTitle = document.getElementById('reflexTitle');
     const reflexSubtitle = document.getElementById('reflexSubtitle');
-    const reflexIcon = document.getElementById('reflexIcon');
     const reflexLastEl = document.getElementById('reflexLast');
     const reflexAvgEl = document.getElementById('reflexAvg');
     const reflexRankEl = document.getElementById('reflexRank');
     const reflexHistoryEl = document.getElementById('reflexHistory');
 
-    let reflexState = 'idle'; // 'idle' | 'waiting' | 'ready' | 'result' | 'early'
+    let reflexState = 'idle';
     let reflexTimeout = null;
     let reflexStartTime = 0;
     let reflexTimes = [];
 
-    function getReflexRank(ms) {
-      if (ms < 190) return { label: 'Refleks Ninja 🥷', color: 'text-cyber-cyan' };
-      if (ms < 250) return { label: 'Kilat ⚡', color: 'text-cyber-lime' };
-      if (ms < 320) return { label: 'Cepat & Fokus 🔥', color: 'text-emerald-300' };
-      if (ms < 420) return { label: 'Normal 👍', color: 'text-cyber-yellow' };
-      return { label: 'Masih Ngantuk 😴', color: 'text-rose-400' };
-    }
-
     function setPadStyle(mode) {
-      reflexPad.className = 'relative w-full min-h-[300px] sm:min-h-[360px] rounded-3xl border-2 flex flex-col items-center justify-center p-6 text-center transition-colors duration-100 cursor-pointer focus:outline-none';
-      if (mode === 'idle') {
-        reflexPad.classList.add('border-cyber-border', 'bg-gradient-to-br', 'from-slate-900', 'to-indigo-950/60');
-      } else if (mode === 'waiting') {
-        reflexPad.classList.add('border-rose-500', 'bg-gradient-to-br', 'from-rose-900/90', 'to-red-950');
-      } else if (mode === 'ready') {
-        reflexPad.classList.add('border-cyber-lime', 'bg-gradient-to-br', 'from-emerald-500', 'to-green-600', 'animate-pulse-green');
-      } else if (mode === 'early') {
-        reflexPad.classList.add('border-amber-500', 'bg-gradient-to-br', 'from-amber-900/80', 'to-orange-950', 'animate-shake');
-      } else if (mode === 'result') {
-        reflexPad.classList.add('border-cyber-cyan/70', 'bg-gradient-to-br', 'from-slate-900', 'to-cyan-950/70');
-      }
+      reflexPad.className = 'relative w-full min-h-[290px] sm:min-h-[340px] rounded-3xl border-2 flex flex-col items-center justify-center p-6 text-center transition-colors duration-100 cursor-pointer focus:outline-none';
+      if (mode === 'idle')    reflexPad.classList.add('border-cyber-border', 'bg-gradient-to-br', 'from-slate-900', 'to-indigo-950/60');
+      if (mode === 'waiting') reflexPad.classList.add('border-rose-500', 'bg-gradient-to-br', 'from-rose-900/90', 'to-red-950');
+      if (mode === 'ready')   reflexPad.classList.add('border-cyber-lime', 'bg-gradient-to-br', 'from-emerald-500', 'to-green-600', 'animate-pulse-green');
+      if (mode === 'early')   reflexPad.classList.add('border-amber-500', 'bg-gradient-to-br', 'from-amber-900/80', 'to-orange-950', 'animate-shake');
+      if (mode === 'result')  reflexPad.classList.add('border-cyber-cyan/70', 'bg-gradient-to-br', 'from-slate-900', 'to-cyan-950/70');
     }
 
     function resetReflexToIdle() {
@@ -632,29 +1018,28 @@
       setPadStyle('idle');
       reflexTitle.textContent = 'Klik untuk Mulai';
       reflexTitle.className = 'text-2xl sm:text-4xl font-extrabold text-white tracking-tight';
-      reflexSubtitle.innerHTML = 'Tunggu layar berubah dari <span class="text-rose-400 font-bold">merah</span> ke <span class="text-cyber-lime font-bold">hijau neon</span>, lalu klik/tap atau tekan <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs">Spasi</kbd> secepat mungkin!';
+      reflexSubtitle.innerHTML = `Tunggu layar berubah ke <span class="text-cyber-lime font-bold">hijau neon</span>, lalu tap/klik atau tekan <kbd class="px-2 py-0.5 rounded bg-white/10 font-mono text-xs">Spasi</kbd>. Mode <span class="text-cyber-cyan font-bold diff-label">${DIFFICULTIES[currentDiff].label}</span> aktif.`;
     }
 
     function updateReflexStats(lastMs = null) {
       if (lastMs !== null) {
         reflexLastEl.textContent = `${lastMs} ms`;
-        const rank = getReflexRank(lastMs);
-        reflexRankEl.textContent = rank.label;
-        reflexRankEl.className = `text-sm sm:text-base font-extrabold mt-1.5 truncate ${rank.color}`;
+        const pct = estimateReactionPercentile(lastMs);
+        reflexRankEl.textContent = `Top ${pct}% (Est.)`;
+        reflexRankEl.className = `text-sm font-extrabold mt-1.5 truncate ${pct <= 15 ? 'text-cyber-cyan' : pct <= 45 ? 'text-cyber-lime' : 'text-cyber-yellow'}`;
       } else {
         reflexLastEl.textContent = '- ms';
         reflexRankEl.textContent = 'Siap Uji?';
-        reflexRankEl.className = 'text-sm sm:text-base font-extrabold text-cyber-yellow mt-1.5 truncate';
+        reflexRankEl.className = 'text-sm font-extrabold text-cyber-yellow mt-1.5 truncate';
       }
 
       if (reflexTimes.length > 0) {
         const avg = Math.round(reflexTimes.reduce((a, b) => a + b, 0) / reflexTimes.length);
         reflexAvgEl.textContent = `${avg} ms`;
-
         reflexHistoryEl.innerHTML = reflexTimes.slice(-5).reverse().map(t => {
-          const cls = t < 250 ? 'bg-cyber-lime/15 text-cyber-lime border-cyber-lime/30'
-                    : t < 380 ? 'bg-cyber-yellow/15 text-cyber-yellow border-cyber-yellow/30'
-                    : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+          const cls = t < 200 ? 'bg-cyber-cyan/15 text-cyber-cyan border-cyber-cyan/30'
+                    : t < 300 ? 'bg-cyber-lime/15 text-cyber-lime border-cyber-lime/30'
+                    : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
           return `<span class="px-2 py-0.5 rounded-lg border ${cls}">${t} ms</span>`;
         }).join('');
       } else {
@@ -664,15 +1049,16 @@
     }
 
     function triggerReflexAction() {
+      const cfg = DIFFICULTIES[currentDiff];
       if (reflexState === 'idle' || reflexState === 'result' || reflexState === 'early') {
         SoundFX.click();
         reflexState = 'waiting';
         setPadStyle('waiting');
         reflexTitle.textContent = 'Tunggu Hijau...';
         reflexTitle.className = 'text-2xl sm:text-4xl font-extrabold text-white tracking-tight';
-        reflexSubtitle.textContent = 'Jangan klik dulu! Bersiaplah...';
+        reflexSubtitle.textContent = 'Jangan klik dulu! Fokus...';
 
-        const delay = 1400 + Math.random() * 2800; // 1.4s - 4.2s
+        const delay = cfg.reflexMin + Math.random() * cfg.reflexSpan;
         reflexTimeout = setTimeout(() => {
           reflexState = 'ready';
           reflexStartTime = performance.now();
@@ -682,96 +1068,74 @@
           reflexSubtitle.innerHTML = '<span class="text-slate-900 font-bold">Tap layar atau tekan Spasi!</span>';
           SoundFX.go();
         }, delay);
-
       } else if (reflexState === 'waiting') {
         clearTimeout(reflexTimeout);
         reflexState = 'early';
         setPadStyle('early');
         SoundFX.wrong();
-        reflexTitle.textContent = 'Terlalu Cepat!';
+        reflexTitle.textContent = 'False Start!';
         reflexTitle.className = 'text-2xl sm:text-4xl font-extrabold text-amber-300 tracking-tight';
-        reflexSubtitle.textContent = 'Tunggu layar berubah hijau neon. Klik untuk coba lagi.';
-
+        reflexSubtitle.textContent = 'Terlalu cepat! Klik untuk ulangi.';
       } else if (reflexState === 'ready') {
         const ms = Math.round(performance.now() - reflexStartTime);
         reflexState = 'result';
         reflexTimes.push(ms);
         setPadStyle('result');
 
-        let isNewBest = false;
-        if (saved.reflexBest === null || ms < saved.reflexBest) {
-          saved.reflexBest = ms;
-          isNewBest = true;
-          persistScores();
+        const b = data.bests[currentDiff];
+        let isNew = false;
+        if (b.reflex === null || ms < b.reflex) {
+          b.reflex = ms;
+          isNew = true;
         }
+        if (ms < 200) unlockAchievement('sub_200');
+        if (ms < 150) unlockAchievement('sub_150');
 
-        const rank = getReflexRank(ms);
+        // Skor refleks konversi untuk leaderboard (semakin cepat semakin tinggi)
+        const convertedScore = Math.max(10, Math.round((600 - Math.min(ms, 590)) * cfg.mult));
+        recordRun('Tes Refleks', convertedScore, `${ms} ms`);
         updateReflexStats(ms);
 
-        if (isNewBest) {
+        if (isNew) {
           SoundFX.bonus();
-          showToast(`Rekor refleks baru: ${ms} ms!`);
+          showToast(`Rekor refleks baru (${cfg.label}): ${ms} ms!`);
         } else {
           SoundFX.correct();
         }
 
+        const estPct = estimateReactionPercentile(ms);
         reflexTitle.textContent = `${ms} ms`;
         reflexTitle.className = 'font-mono text-5xl sm:text-6xl font-black text-cyber-cyan tracking-tight';
-        reflexSubtitle.innerHTML = `<span class="font-bold text-white">${rank.label}</span>${isNewBest ? ' · <span class="text-cyber-lime font-bold">REKOR BARU!</span>' : ''}<br><span class="text-slate-400 text-xs sm:text-sm">Klik atau tekan Spasi untuk main lagi</span>`;
+        reflexSubtitle.innerHTML = `Est. <span class="text-cyber-yellow font-bold">Top ${estPct}%</span> · Skor: <span class="font-mono text-white font-bold">${convertedScore}</span>${isNew ? ' · <span class="text-cyber-lime font-bold">REKOR!</span>' : ''}<br><span class="text-slate-400 text-xs">Klik/Spasi untuk main lagi</span>`;
       }
     }
 
-    reflexPad.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      triggerReflexAction();
-    });
-
+    reflexPad.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerReflexAction(); });
     document.getElementById('btnReflexClear').addEventListener('click', () => {
       SoundFX.click();
       reflexTimes = [];
       updateReflexStats(null);
-      showToast('Riwayat sesi Tes Refleks dibersihkan');
+      showToast('Riwayat sesi dibersihkan');
     });
-
-    // Dukungan tombol Spasi global untuk Tes Refleks
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && activeTab === 'reflex' && resetModal.classList.contains('hidden')) {
+      if (e.code === 'Space' && activeTab === 'reflex' && nameModal.classList.contains('hidden') && resetModal.classList.contains('hidden')) {
         e.preventDefault();
         triggerReflexAction();
       }
     });
 
     /* =====================================================================
-       5. GAME 2: TEBAK WARNA CEPAT (STROOP TEST)
+       9. GAME 2: TEBAK WARNA CEPAT (STROOP)
     ===================================================================== */
     const STROOP_COLORS = [
-      { id: 'merah', name: 'MERAH', hex: '#ff3b5c', btnClass: 'bg-rose-600/20 border-rose-500/60 hover:bg-rose-500/35 text-rose-300' },
-      { id: 'biru', name: 'BIRU', hex: '#00c8ff', btnClass: 'bg-cyan-600/20 border-cyan-400/60 hover:bg-cyan-500/35 text-cyan-200' },
-      { id: 'hijau', name: 'HIJAU', hex: '#39ff14', btnClass: 'bg-emerald-600/20 border-emerald-400/60 hover:bg-emerald-500/35 text-emerald-200' },
+      { id: 'merah',  name: 'MERAH',  hex: '#ff3b5c', btnClass: 'bg-rose-600/20 border-rose-500/60 hover:bg-rose-500/35 text-rose-300' },
+      { id: 'biru',   name: 'BIRU',   hex: '#00c8ff', btnClass: 'bg-cyan-600/20 border-cyan-400/60 hover:bg-cyan-500/35 text-cyan-200' },
+      { id: 'hijau',  name: 'HIJAU',  hex: '#39ff14', btnClass: 'bg-emerald-600/20 border-emerald-400/60 hover:bg-emerald-500/35 text-emerald-200' },
       { id: 'kuning', name: 'KUNING', hex: '#ffe600', btnClass: 'bg-yellow-500/20 border-yellow-400/60 hover:bg-yellow-500/35 text-yellow-200' },
-      { id: 'ungu', name: 'UNGU', hex: '#c04dff', btnClass: 'bg-purple-600/20 border-purple-400/60 hover:bg-purple-500/35 text-purple-200' },
+      { id: 'ungu',   name: 'UNGU',   hex: '#c04dff', btnClass: 'bg-purple-600/20 border-purple-400/60 hover:bg-purple-500/35 text-purple-200' },
     ];
 
-    const stroopTimerEl = document.getElementById('stroopTimer');
-    const stroopScoreEl = document.getElementById('stroopScore');
-    const stroopComboEl = document.getElementById('stroopCombo');
-    const stroopProgress = document.getElementById('stroopProgress');
-    const stroopOverlay = document.getElementById('stroopOverlay');
-    const stroopOverlayTitle = document.getElementById('stroopOverlayTitle');
-    const stroopOverlayDesc = document.getElementById('stroopOverlayDesc');
-    const stroopPlayArea = document.getElementById('stroopPlayArea');
-    const stroopWordEl = document.getElementById('stroopWord');
-    const stroopFeedbackEl = document.getElementById('stroopFeedback');
     const stroopButtonsEl = document.getElementById('stroopButtons');
-
-    let stroopRunning = false;
-    let stroopTimeLeft = 30.0;
-    let stroopScore = 0;
-    let stroopCombo = 0;
-    let stroopTargetColor = null;
-    let stroopInterval = null;
-
-    // Render tombol pilihan warna Stroop
     STROOP_COLORS.forEach(c => {
       const btn = document.createElement('button');
       btn.className = `py-3.5 px-3 rounded-2xl border-2 font-extrabold text-sm tracking-wide transition active:scale-95 ${c.btnClass}`;
@@ -780,90 +1144,84 @@
       stroopButtonsEl.appendChild(btn);
     });
 
-    function nextStroopRound() {
-      const textItem = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
-      let colorItem;
-      // 78% kemungkinan warna mengecoh (berbeda dari teks)
-      if (Math.random() < 0.78) {
-        const others = STROOP_COLORS.filter(c => c.id !== textItem.id);
-        colorItem = others[Math.floor(Math.random() * others.length)];
-      } else {
-        colorItem = textItem;
-      }
+    let stroopRunning = false, stroopTimeLeft = 30, stroopTotalTime = 30, stroopScore = 0, stroopCombo = 0, stroopTarget = null, stroopInterval = null;
 
-      stroopTargetColor = colorItem.id;
-      stroopWordEl.textContent = textItem.name;
-      stroopWordEl.style.color = colorItem.hex;
-      stroopWordEl.style.textShadow = `0 0 22px ${colorItem.hex}55`;
-      stroopWordEl.style.transform = 'scale(1.08)';
-      setTimeout(() => { stroopWordEl.style.transform = 'scale(1)'; }, 90);
+    function nextStroopRound() {
+      const cfg = DIFFICULTIES[currentDiff];
+      const textItem = STROOP_COLORS[Math.floor(Math.random() * STROOP_COLORS.length)];
+      const colorItem = Math.random() < cfg.fakeProb
+        ? STROOP_COLORS.filter(c => c.id !== textItem.id)[Math.floor(Math.random() * (STROOP_COLORS.length - 1))]
+        : textItem;
+
+      stroopTarget = colorItem.id;
+      const w = document.getElementById('stroopWord');
+      w.textContent = textItem.name;
+      w.style.color = colorItem.hex;
+      w.style.textShadow = `0 0 22px ${colorItem.hex}55`;
+      w.style.transform = 'scale(1.08)';
+      setTimeout(() => { w.style.transform = 'scale(1)'; }, 90);
     }
 
-    function handleStroopAnswer(chosenId) {
+    function handleStroopAnswer(id) {
       if (!stroopRunning) return;
-
-      if (chosenId === stroopTargetColor) {
+      const cfg = DIFFICULTIES[currentDiff];
+      const fb = document.getElementById('stroopFeedback');
+      if (id === stroopTarget) {
         stroopCombo++;
-        const points = 10 + Math.min(stroopCombo * 2, 20);
-        stroopScore += points;
-
-        if (stroopCombo > 0 && stroopCombo % 5 === 0) {
-          stroopTimeLeft = Math.min(35, stroopTimeLeft + 2.0);
+        if (stroopCombo >= 5) unlockAchievement('streak_5');
+        const pts = Math.round((10 + Math.min(stroopCombo * 2, 20)) * cfg.mult);
+        stroopScore += pts;
+        if (stroopCombo % 5 === 0) {
+          stroopTimeLeft = Math.min(stroopTotalTime + 5, stroopTimeLeft + cfg.stroopBonus);
           SoundFX.bonus();
-          stroopFeedbackEl.innerHTML = `<span class="text-cyber-lime">🔥 +${points} POIN! BONUS +2.0 DETIK!</span>`;
+          fb.innerHTML = `<span class="text-cyber-lime">🔥 +${pts} POIN! BONUS +${cfg.stroopBonus}s!</span>`;
         } else {
           SoundFX.correct();
-          stroopFeedbackEl.innerHTML = `<span class="text-emerald-300">Benar! +${points} poin</span>`;
+          fb.innerHTML = `<span class="text-emerald-300">Benar! +${pts} poin</span>`;
         }
       } else {
         stroopCombo = 0;
-        stroopTimeLeft = Math.max(0, stroopTimeLeft - 1.5);
+        stroopTimeLeft = Math.max(0, stroopTimeLeft - cfg.stroopPenalty);
         SoundFX.wrong();
-        stroopFeedbackEl.innerHTML = `<span class="text-rose-400">Salah! -1.5 detik</span>`;
+        fb.innerHTML = `<span class="text-rose-400">Salah! -${cfg.stroopPenalty}s</span>`;
         const arena = document.getElementById('stroopArena');
-        arena.classList.remove('animate-shake');
-        void arena.offsetWidth;
-        arena.classList.add('animate-shake');
+        arena.classList.remove('animate-shake'); void arena.offsetWidth; arena.classList.add('animate-shake');
       }
-
-      stroopScoreEl.textContent = stroopScore;
-      stroopComboEl.textContent = `x${stroopCombo}`;
+      document.getElementById('stroopScore').textContent = stroopScore;
+      document.getElementById('stroopCombo').textContent = `x${stroopCombo}`;
       nextStroopRound();
     }
 
     function startStroopGame() {
+      const cfg = DIFFICULTIES[currentDiff];
       SoundFX.go();
       stroopRunning = true;
-      stroopTimeLeft = 30.0;
-      stroopScore = 0;
-      stroopCombo = 0;
-
-      stroopScoreEl.textContent = '0';
-      stroopComboEl.textContent = 'x0';
-      stroopTimerEl.textContent = '30.0s';
-      stroopProgress.style.width = '100%';
-      stroopFeedbackEl.textContent = '';
-
-      stroopOverlay.classList.add('hidden');
-      stroopPlayArea.classList.remove('hidden');
+      stroopTotalTime = cfg.stroopTime;
+      stroopTimeLeft = cfg.stroopTime;
+      stroopScore = 0; stroopCombo = 0;
+      document.getElementById('stroopScore').textContent = '0';
+      document.getElementById('stroopCombo').textContent = 'x0';
+      document.getElementById('stroopTimer').textContent = `${stroopTimeLeft.toFixed(1)}s`;
+      document.getElementById('stroopProgress').style.width = '100%';
+      document.getElementById('stroopFeedback').textContent = '';
+      document.getElementById('stroopOverlay').classList.add('hidden');
+      document.getElementById('stroopPlayArea').classList.remove('hidden');
       nextStroopRound();
 
       clearInterval(stroopInterval);
-      let lastTick = performance.now();
+      let last = performance.now();
       stroopInterval = setInterval(() => {
         const now = performance.now();
-        const dt = (now - lastTick) / 1000;
-        lastTick = now;
-
-        stroopTimeLeft -= dt;
+        stroopTimeLeft -= (now - last) / 1000;
+        last = now;
         if (stroopTimeLeft <= 0) {
           stroopTimeLeft = 0;
-          stroopTimerEl.textContent = '0.0s';
-          stroopProgress.style.width = '0%';
+          document.getElementById('stroopTimer').textContent = '0.0s';
+          document.getElementById('stroopProgress').style.width = '0%';
           stopStroopGame(false);
         } else {
-          stroopTimerEl.textContent = `${stroopTimeLeft.toFixed(1)}s`;
-          stroopProgress.style.width = `${Math.min(100, (stroopTimeLeft / 30) * 100)}%`;
+          document.getElementById('stroopTimer').textContent = `${stroopTimeLeft.toFixed(1)}s`;
+          document.getElementById('stroopProgress').style.width = `${Math.min(100, (stroopTimeLeft / stroopTotalTime) * 100)}%`;
         }
       }, 60);
     }
@@ -871,53 +1229,33 @@
     function stopStroopGame(silent = false) {
       clearInterval(stroopInterval);
       stroopRunning = false;
-      stroopPlayArea.classList.add('hidden');
-      stroopOverlay.classList.remove('hidden');
+      document.getElementById('stroopPlayArea').classList.add('hidden');
+      document.getElementById('stroopOverlay').classList.remove('hidden');
 
       if (!silent) {
-        let isNewBest = false;
-        if (stroopScore > saved.stroopBest) {
-          saved.stroopBest = stroopScore;
-          isNewBest = true;
-          persistScores();
-        }
+        const b = data.bests[currentDiff];
+        let isNew = false;
+        if (stroopScore > (b.stroop || 0)) { b.stroop = stroopScore; isNew = true; }
+        if (stroopScore >= 180) unlockAchievement('stroop_master');
+        recordRun('Tebak Warna', stroopScore, `${DIFFICULTIES[currentDiff].mult}x`);
         SoundFX.finish();
-        stroopOverlayTitle.textContent = isNewBest ? `Rekor Baru: ${stroopScore}!` : `Waktu Habis! Skor: ${stroopScore}`;
-        stroopOverlayDesc.innerHTML = isNewBest
-          ? `<span class="text-cyber-lime font-bold">Luar biasa!</span> Konsentrasimu tajam banget. Mau pecahkan lagi?`
-          : `Rekor terbaikmu saat ini <span class="text-white font-bold">${saved.stroopBest}</span>. Yuk coba lagi biar makin fokus!`;
-        document.getElementById('btnStroopStart').textContent = 'Main Lagi (30 Detik)';
+        document.getElementById('stroopOverlayTitle').textContent = isNew ? `Rekor Baru: ${stroopScore}!` : `Selesai! Skor: ${stroopScore}`;
+        document.getElementById('stroopOverlayDesc').textContent = `Rekor terbaik mode ${DIFFICULTIES[currentDiff].label}: ${b.stroop}.`;
+        document.getElementById('btnStroopStart').textContent = 'Main Lagi';
       } else {
-        stroopOverlayTitle.textContent = 'Tebak WARNA Tulisannya!';
-        stroopOverlayDesc.innerHTML = 'Jangan tertipu oleh kata yang terbaca. Pilih tombol sesuai <span class="text-white font-semibold">warna tinta teks</span>. Tiap 5 combo beruntun dapat <span class="text-cyber-lime font-semibold">+2 detik bonus!</span>';
-        document.getElementById('btnStroopStart').textContent = 'Mulai Main (30 Detik)';
+        document.getElementById('stroopTimer').textContent = `${DIFFICULTIES[currentDiff].stroopTime.toFixed(1)}s`;
+        document.getElementById('stroopOverlayTitle').textContent = 'Tebak WARNA Tulisannya!';
+        document.getElementById('btnStroopStart').textContent = `Mulai Main (${DIFFICULTIES[currentDiff].stroopTime} Detik)`;
       }
     }
-
     document.getElementById('btnStroopStart').addEventListener('click', startStroopGame);
 
     /* =====================================================================
-       6. GAME 3: KLIK TARGET (AIM TRAINER)
+       10. GAME 3: KLIK TARGET (AIM TRAINER)
     ===================================================================== */
-    const aimTimerEl = document.getElementById('aimTimer');
-    const aimScoreEl = document.getElementById('aimScore');
-    const aimAccuracyEl = document.getElementById('aimAccuracy');
-    const aimComboEl = document.getElementById('aimCombo');
-    const aimOverlay = document.getElementById('aimOverlay');
-    const aimOverlayTitle = document.getElementById('aimOverlayTitle');
-    const aimOverlayDesc = document.getElementById('aimOverlayDesc');
-    const aimTargetLayer = document.getElementById('aimTargetLayer');
     const aimArena = document.getElementById('aimArena');
-
-    let aimRunning = false;
-    let aimTimeLeft = 20.0;
-    let aimScore = 0;
-    let aimHits = 0;
-    let aimClicks = 0;
-    let aimCombo = 0;
-    let aimInterval = null;
-    let aimTargetTimeout = null;
-
+    const aimTargetLayer = document.getElementById('aimTargetLayer');
+    let aimRunning = false, aimTimeLeft = 20, aimScore = 0, aimHits = 0, aimClicks = 0, aimCombo = 0, aimInterval = null, aimTargetTimeout = null;
     const TARGET_COLORS = [
       { bg: 'bg-cyber-cyan', ring: 'border-white', shadow: '0 0 22px rgba(0,240,255,0.75)' },
       { bg: 'bg-cyber-pink', ring: 'border-white', shadow: '0 0 22px rgba(255,42,133,0.75)' },
@@ -926,10 +1264,10 @@
     ];
 
     function updateAimUI() {
-      aimScoreEl.textContent = aimScore;
-      aimComboEl.textContent = `x${aimCombo}`;
+      document.getElementById('aimScore').textContent = aimScore;
+      document.getElementById('aimCombo').textContent = `x${aimCombo}`;
       const acc = aimClicks === 0 ? 100 : Math.round((aimHits / aimClicks) * 100);
-      aimAccuracyEl.textContent = `${acc}%`;
+      document.getElementById('aimAccuracy').textContent = `${acc}%`;
     }
 
     function spawnTarget() {
@@ -937,20 +1275,18 @@
       clearTimeout(aimTargetTimeout);
       aimTargetLayer.innerHTML = '';
 
+      const cfg = DIFFICULTIES[currentDiff];
       const rect = aimArena.getBoundingClientRect();
-      const size = Math.floor(38 + Math.random() * 34); // 38px - 72px
+      const size = Math.floor(cfg.targetMin + Math.random() * cfg.targetSpan);
       const pad = size / 2 + 14;
       const x = pad + Math.random() * Math.max(20, rect.width - pad * 2);
       const y = pad + Math.random() * Math.max(20, rect.height - pad * 2);
-
       const theme = TARGET_COLORS[Math.floor(Math.random() * TARGET_COLORS.length)];
-      const lifetime = Math.max(680, 1450 - aimCombo * 30); // makin cepat saat combo tinggi
+      const lifetime = Math.max(480, cfg.targetLife - aimCombo * 22);
 
       const target = document.createElement('button');
-      target.style.width = `${size}px`;
-      target.style.height = `${size}px`;
-      target.style.left = `${x}px`;
-      target.style.top = `${y}px`;
+      target.style.width = `${size}px`; target.style.height = `${size}px`;
+      target.style.left = `${x}px`; target.style.top = `${y}px`;
       target.style.boxShadow = theme.shadow;
       target.className = `absolute rounded-full ${theme.bg} border-2 ${theme.ring} animate-pop flex items-center justify-center cursor-pointer focus:outline-none`;
       target.innerHTML = `<span class="w-1/3 h-1/3 rounded-full bg-white/90 pointer-events-none"></span>`;
@@ -958,107 +1294,208 @@
       target.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         if (!aimRunning) return;
-
-        aimHits++;
-        aimClicks++;
-        aimCombo++;
-        // Target kecil memberi poin lebih tinggi
-        const sizeBonus = size < 48 ? 15 : size < 60 ? 10 : 7;
-        const pts = sizeBonus + Math.min(aimCombo * 2, 20);
+        aimHits++; aimClicks++; aimCombo++;
+        if (aimCombo >= 5) unlockAchievement('streak_5');
+        const pts = Math.round(((size < 36 ? 18 : size < 50 ? 12 : 8) + Math.min(aimCombo * 2, 20)) * cfg.mult);
         aimScore += pts;
-
         SoundFX.hit();
         updateAimUI();
         spawnTarget();
       });
 
       aimTargetLayer.appendChild(target);
-
       aimTargetTimeout = setTimeout(() => {
         if (!aimRunning) return;
-        aimCombo = 0;
-        updateAimUI();
-        spawnTarget();
+        aimCombo = 0; updateAimUI(); spawnTarget();
       }, lifetime);
     }
 
-    // Klik meleset di arena
     aimTargetLayer.addEventListener('pointerdown', () => {
       if (!aimRunning) return;
-      aimClicks++;
-      aimCombo = 0;
-      SoundFX.miss();
-      updateAimUI();
+      aimClicks++; aimCombo = 0; SoundFX.miss(); updateAimUI();
     });
 
     function startAimGame() {
       SoundFX.go();
-      aimRunning = true;
-      aimTimeLeft = 20.0;
-      aimScore = 0;
-      aimHits = 0;
-      aimClicks = 0;
-      aimCombo = 0;
-
-      aimTimerEl.textContent = '20.0s';
+      aimRunning = true; aimTimeLeft = 20; aimScore = 0; aimHits = 0; aimClicks = 0; aimCombo = 0;
+      document.getElementById('aimTimer').textContent = '20.0s';
       updateAimUI();
-
-      aimOverlay.classList.add('hidden');
+      document.getElementById('aimOverlay').classList.add('hidden');
       aimTargetLayer.classList.remove('hidden');
       spawnTarget();
 
       clearInterval(aimInterval);
-      let lastTick = performance.now();
+      let last = performance.now();
       aimInterval = setInterval(() => {
         const now = performance.now();
-        const dt = (now - lastTick) / 1000;
-        lastTick = now;
-
-        aimTimeLeft -= dt;
+        aimTimeLeft -= (now - last) / 1000;
+        last = now;
         if (aimTimeLeft <= 0) {
           aimTimeLeft = 0;
-          aimTimerEl.textContent = '0.0s';
+          document.getElementById('aimTimer').textContent = '0.0s';
           stopAimGame(false);
         } else {
-          aimTimerEl.textContent = `${aimTimeLeft.toFixed(1)}s`;
+          document.getElementById('aimTimer').textContent = `${aimTimeLeft.toFixed(1)}s`;
         }
       }, 60);
     }
 
     function stopAimGame(silent = false) {
-      clearInterval(aimInterval);
-      clearTimeout(aimTargetTimeout);
+      clearInterval(aimInterval); clearTimeout(aimTargetTimeout);
       aimRunning = false;
-      aimTargetLayer.innerHTML = '';
-      aimTargetLayer.classList.add('hidden');
-      aimOverlay.classList.remove('hidden');
+      aimTargetLayer.innerHTML = ''; aimTargetLayer.classList.add('hidden');
+      document.getElementById('aimOverlay').classList.remove('hidden');
 
       if (!silent) {
-        let isNewBest = false;
-        if (aimScore > saved.aimBest) {
-          saved.aimBest = aimScore;
-          isNewBest = true;
-          persistScores();
-        }
-        const acc = aimClicks === 0 ? 100 : Math.round((aimHits / aimClicks) * 100);
+        const acc = aimClicks === 0 ? 0 : Math.round((aimHits / aimClicks) * 100);
+        const b = data.bests[currentDiff];
+        let isNew = false;
+        if (aimScore > (b.aim || 0)) { b.aim = aimScore; isNew = true; }
+        if (aimScore >= 250) unlockAchievement('target_hunter');
+        if (aimHits >= 8 && acc >= 90) unlockAchievement('accuracy_god');
+        recordRun('Klik Target', aimScore, `${acc}%`);
         SoundFX.finish();
-        aimOverlayTitle.textContent = isNewBest ? `Rekor Baru: ${aimScore}!` : `Selesai! Skor: ${aimScore}`;
-        aimOverlayDesc.innerHTML = `Target kena: <span class="text-white font-bold">${aimHits}</span> · Akurasi: <span class="text-cyber-cyan font-bold">${acc}%</span>${isNewBest ? ' · <span class="text-cyber-lime font-bold">REKOR BARU!</span>' : ''}`;
+        document.getElementById('aimOverlayTitle').textContent = isNew ? `Rekor Baru: ${aimScore}!` : `Selesai! Skor: ${aimScore}`;
+        document.getElementById('aimOverlayDesc').textContent = `Target kena: ${aimHits} · Akurasi: ${acc}% · Mode ${DIFFICULTIES[currentDiff].label}`;
         document.getElementById('btnAimStart').textContent = 'Main Lagi (20 Detik)';
       } else {
-        aimOverlayTitle.textContent = 'Klik Target Neon!';
-        aimOverlayDesc.textContent = 'Target akan muncul acak dengan ukuran bervariasi dan menghilang cepat. Semakin kecil target & semakin tinggi combo, semakin besar poinnya!';
+        document.getElementById('aimOverlayTitle').textContent = 'Klik Target Neon!';
         document.getElementById('btnAimStart').textContent = 'Mulai Main (20 Detik)';
       }
     }
-
     document.getElementById('btnAimStart').addEventListener('click', startAimGame);
 
     /* =====================================================================
-       INISIALISASI AWAL
+       11. LEADERBOARD TABS & SUPABASE REST API (OPSIONAL)
     ===================================================================== */
-    updateSoundUI();
-    renderBestScores();
+    const lbTabLocal = document.getElementById('lbTabLocal');
+    const lbTabGlobal = document.getElementById('lbTabGlobal');
+    const lbLocalView = document.getElementById('lbLocalView');
+    const lbGlobalView = document.getElementById('lbGlobalView');
+    const lbStatusBadge = document.getElementById('lbStatusBadge');
+    const sbUrlInput = document.getElementById('sbUrl');
+    const sbKeyInput = document.getElementById('sbKey');
+
+    function setLbTab(isGlobal) {
+      SoundFX.click();
+      lbTabLocal.className = isGlobal ? 'px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition' : 'px-4 py-2 rounded-xl text-xs font-bold bg-cyber-cyan text-slate-950 transition';
+      lbTabGlobal.className = isGlobal ? 'px-4 py-2 rounded-xl text-xs font-bold bg-cyber-purple text-white transition' : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
+      lbLocalView.classList.toggle('hidden', isGlobal);
+      lbGlobalView.classList.toggle('hidden', !isGlobal);
+      if (isGlobal && data.supabase.url && data.supabase.key) fetchGlobalLeaderboard();
+    }
+    lbTabLocal.addEventListener('click', () => setLbTab(false));
+    lbTabGlobal.addEventListener('click', () => setLbTab(true));
+
+    function updateSbBadge(online, text) {
+      lbStatusBadge.textContent = text;
+      lbStatusBadge.className = online
+        ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-cyber-lime/15 text-cyber-lime border border-cyber-lime/40'
+        : 'px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border';
+    }
+
+    async function fetchGlobalLeaderboard() {
+      const body = document.getElementById('lbGlobalBody');
+      if (!data.supabase.url || !data.supabase.key) {
+        updateSbBadge(false, 'Mode Offline (Lokal)');
+        body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">Supabase belum dikonfigurasi. Menampilkan mode offline.</td></tr>`;
+        return;
+      }
+      const cleanUrl = data.supabase.url.replace(/\/+$/, '');
+      body.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 font-sans">Memuat leaderboard global...</td></tr>`;
+      try {
+        const res = await fetch(`${cleanUrl}/rest/v1/arcade_scores?select=player_name,difficulty,score,best_reaction_ms,achievement_pct&order=score.desc&limit=20`, {
+          headers: { apikey: data.supabase.key, Authorization: `Bearer ${data.supabase.key}` }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        updateSbBadge(true, 'Global Online (Supabase)');
+        if (!rows.length) {
+          body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-sans">Belum ada skor di server. Jadi yang pertama mengirim!</td></tr>`;
+          return;
+        }
+        body.innerHTML = rows.map((r, i) => `
+          <tr class="hover:bg-white/5 transition">
+            <td class="py-2.5 px-2 font-bold ${i === 0 ? 'text-cyber-yellow' : 'text-slate-400'}">${i + 1}</td>
+            <td class="py-2.5 px-2 font-sans font-semibold text-white truncate max-w-[130px]">${escapeHtml(r.player_name || 'Player')}</td>
+            <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] text-cyber-cyan">${escapeHtml(r.difficulty || 'normal')}</span></td>
+            <td class="py-2.5 px-2 text-right font-bold text-cyber-lime">${Number(r.score || 0)}</td>
+            <td class="py-2.5 px-2 text-right text-slate-300">${r.best_reaction_ms ? `${r.best_reaction_ms} ms` : '-'}</td>
+            <td class="py-2.5 px-2 text-right text-cyber-yellow">${r.achievement_pct ?? 0}%</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        updateSbBadge(false, 'Offline / Gagal Konek');
+        body.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-400 font-sans">Gagal terhubung ke Supabase. Pastikan URL, Anon Key, & tabel <code>arcade_scores</code> valid.</td></tr>`;
+      }
+    }
+
+    document.getElementById('btnSaveSb').addEventListener('click', () => {
+      data.supabase.url = sbUrlInput.value.trim();
+      data.supabase.key = sbKeyInput.value.trim();
+      saveData();
+      if (data.supabase.url && data.supabase.key) {
+        showToast('Config Supabase disimpan');
+        fetchGlobalLeaderboard();
+      } else {
+        updateSbBadge(false, 'Mode Offline (Lokal)');
+        showToast('Config kosong, tetap di mode offline');
+      }
+    });
+
+    document.getElementById('btnClearSb').addEventListener('click', () => {
+      data.supabase = { url: '', key: '' };
+      sbUrlInput.value = ''; sbKeyInput.value = '';
+      saveData();
+      fetchGlobalLeaderboard();
+      showToast('Config Supabase dihapus');
+    });
+
+    document.getElementById('btnSyncSb').addEventListener('click', async () => {
+      if (!data.supabase.url || !data.supabase.key) {
+        showToast('Isi & simpan Supabase URL/Key terlebih dahulu.');
+        return;
+      }
+      const bestScore = getBestOverallScore();
+      const bestMs = getBestOverallReflex();
+      const achPct = Math.round((data.achievements.length / ACHIEVEMENTS.length) * 100);
+      const cleanUrl = data.supabase.url.replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${cleanUrl}/rest/v1/arcade_scores`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: data.supabase.key,
+            Authorization: `Bearer ${data.supabase.key}`,
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify({
+            player_name: data.playerName || 'Player',
+            difficulty: currentDiff,
+            score: bestScore,
+            best_reaction_ms: bestMs,
+            achievement_pct: achPct
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        SoundFX.bonus();
+        showToast('Rekor terbaik berhasil dikirim ke Global!');
+        fetchGlobalLeaderboard();
+      } catch (e) {
+        SoundFX.wrong();
+        showToast('Gagal kirim skor. Cek RLS/tabel Supabase.');
+      }
+    });
+
+    /* =====================================================================
+       INISIALISASI
+    ===================================================================== */
+    sbUrlInput.value = data.supabase.url || '';
+    sbKeyInput.value = data.supabase.key || '';
+    if (data.supabase.url && data.supabase.key) {
+      updateSbBadge(true, 'Supabase Siap');
+    }
+    refreshAllUI();
   </script>
 </body>
 </html>
