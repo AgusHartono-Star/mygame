@@ -690,40 +690,48 @@
       return `<span class="game-tag ${GAME_META[key].cls}">${GAME_META[key].short}</span>`;
     }
 
-    async function loadLeaderboard() {
-      const tbody = document.getElementById("lbBody");
-      const badge = document.getElementById("connBadge");
-      const mode = getLbMode();
-      document.getElementById("lbGameFilter").value = mode;
+async function loadLeaderboard() {
+  const tbody = document.getElementById("lbBody");
+  const badge = document.getElementById("connBadge");
+  const mode = getLbMode();
+  document.getElementById("lbGameFilter").value = mode;
 
-      if (lbTab === "local") {
-        badge.textContent = `Local • ${GAME_META[mode].short}`;
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border";
-        const rows = state.localScores.filter(r => r.game_mode === mode).slice(0, LB_LIMIT);
-        tbody.innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.game_mode === "reflex" && r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor lokal untuk ${GAME_META[mode].label}.</td></tr>`;
-        return;
-      }
+  if (lbTab === "local") {
+    badge.textContent = `Local • ${GAME_META[mode].short}`;
+    badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border";
+    const rows = state.localScores.filter(r => r.game_mode === mode).slice(0, LB_LIMIT);
+    tbody.innerHTML = rows.length
+      ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.game_mode === "reflex" && r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
+      : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor lokal untuk ${GAME_META[mode].label}.</td></tr>`;
+    return;
+  }
 
-      try {
-        const endpoint = `${SUPABASE_URL}/rest/v1/arcade_scores?select=*&game_mode=eq.${encodeURIComponent(mode)}&order=score.desc,created_at.asc&limit=${LB_LIMIT}`;
-        const res = await fetch(endpoint, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = (await res.json()).slice(0, LB_LIMIT);
-        badge.textContent = `Global • ${GAME_META[mode].short}`;
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/50";
-        tbody.innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.game_mode === "reflex" && r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor global untuk ${GAME_META[mode].label}.</td></tr>`;
-      } catch (err) {
-        badge.textContent = "Offline Fallback";
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-rose-950/70 text-rose-300 border border-rose-500/50";
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-300 font-sans">Gagal memuat Global: ${escapeHtml(err.message)}</td></tr>`;
-      }
+  try {
+    const endpoint = `${SUPABASE_URL}/rest/v1/arcade_scores?select=player_name,game_mode,difficulty,score,best_reaction_ms,achievement_pct,created_at&game_mode=eq.${encodeURIComponent(mode)}&order=score.desc,created_at.asc&limit=${LB_LIMIT}`;
+    const res = await fetch(endpoint, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+
+    if (res.status === 400) {
+      badge.textContent = "Schema Belum Siap";
+      badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-amber-950/70 text-amber-300 border border-amber-500/50";
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-amber-200 font-sans">Kolom <code>game_mode</code> belum ada/aktif di Supabase. Jalankan SQL <code>ALTER TABLE</code> + <code>NOTIFY pgrst, 'reload schema';</code> lalu klik Refresh.</td></tr>`;
+      return;
     }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const rows = (await res.json()).slice(0, LB_LIMIT);
+    badge.textContent = `Global • ${GAME_META[mode].short}`;
+    badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/50";
+    tbody.innerHTML = rows.length
+      ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.game_mode === "reflex" && r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
+      : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor global untuk ${GAME_META[mode].label}.</td></tr>`;
+  } catch (err) {
+    badge.textContent = "Offline Fallback";
+    badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-rose-950/70 text-rose-300 border border-rose-500/50";
+    tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-300 font-sans">Gagal memuat Global: ${escapeHtml(err.message)}</td></tr>`;
+  }
+}
 
     async function submitGlobal() {
       const g = state.game;
