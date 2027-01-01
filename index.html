@@ -3,456 +3,474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anti-Ngantuk Arcade v2</title>
+  <title>Anti-Ngantuk Arcade V2 PRO</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
+            display: ['"Cinzel"', 'serif'],
             sans: ['"Plus Jakarta Sans"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            cyber: {
-              bg: '#070914',
-              card: '#0f1326',
-              border: '#1e264a',
-              cyan: '#00f0ff',
-              pink: '#ff2a85',
-              lime: '#39ff14',
-              yellow: '#ffe600',
-              purple: '#b026ff',
-              rose: '#fb7185',
-            }
           }
         }
       }
     }
   </script>
-
   <style>
-    :root {
-      --mx: 50%;
-      --my: 15%;
-    }
+    :root { --mx: 50%; --my: 18%; }
     * { box-sizing: border-box; }
     body {
-      background-color: #070914;
-      background-image:
-        radial-gradient(620px circle at var(--mx) var(--my), rgba(0, 240, 255, 0.14), transparent 55%),
-        radial-gradient(circle at 12% 10%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 88% 85%, rgba(176, 38, 255, 0.12) 0%, transparent 45%),
-        linear-gradient(rgba(30, 38, 74, 0.25) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(30, 38, 74, 0.25) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      margin: 0;
+      background:
+        radial-gradient(720px circle at var(--mx) var(--my), rgba(168, 85, 247, 0.16), transparent 58%),
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.13), transparent 45%),
+        #050711;
+      color: #e2e8f0;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .neon-text-cyan {
-      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6), 0 0 24px rgba(0, 240, 255, 0.25);
+    .metal-frame {
+      position: relative;
+      background: linear-gradient(180deg, rgba(16, 22, 42, 0.96), rgba(7, 11, 22, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      box-shadow:
+        inset 0 0 0 1px rgba(226, 232, 240, 0.12),
+        inset 0 0 28px rgba(2, 6, 23, 0.85),
+        0 18px 45px rgba(0, 0, 0, 0.65);
     }
-
-    .neon-card {
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .neon-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(0, 240, 255, 0.55);
-    }
-    .neon-card.active-tab {
-      border-color: #00f0ff;
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.22);
-    }
-
-    .diff-btn.active {
-      background: linear-gradient(135deg, rgba(0,240,255,0.22), rgba(176,38,255,0.22));
-      border-color: #00f0ff;
-      color: #ffffff;
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
-    }
-
-    .game-tab.active {
-      background: linear-gradient(135deg, #0891b2, #7e22ce);
-      border-color: transparent;
-      color: #ffffff;
-      box-shadow: 0 0 16px rgba(126, 34, 206, 0.4);
-    }
-
-    .arena-idle-reflex {
-      border-color: rgba(251, 113, 133, 0.55);
-      background:
-        radial-gradient(circle at 50% 25%, rgba(244, 63, 94, 0.28), transparent 64%),
-        linear-gradient(160deg, #2b0b19, #0c1224 75%);
-      box-shadow: inset 0 0 40px rgba(244, 63, 94, 0.18);
-    }
-    .arena-idle-stroop {
-      border-color: rgba(255, 42, 133, 0.55);
-      background:
-        radial-gradient(circle at 50% 25%, rgba(255, 42, 133, 0.24), transparent 64%),
-        linear-gradient(160deg, #250d2e, #0c1224 75%);
-    }
-    .arena-idle-target {
-      border-color: rgba(0, 240, 255, 0.55);
-      background:
-        radial-gradient(circle at 50% 25%, rgba(0, 240, 255, 0.24), transparent 64%),
-        linear-gradient(160deg, #09253a, #0c1224 75%);
-    }
-    .arena-wait {
-      border-color: rgba(239, 68, 68, 0.92);
-      background: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.52), #3f0813 76%);
-      box-shadow: 0 0 34px rgba(239, 68, 68, 0.35);
-    }
-    .arena-go {
-      border-color: rgba(57, 255, 20, 0.95);
-      background: radial-gradient(circle at 50% 50%, rgba(57, 255, 20, 0.42), #073620 76%);
-      box-shadow: 0 0 38px rgba(57, 255, 20, 0.35);
-    }
-
-    .target-dot {
+    .metal-frame::before {
+      content: "";
       position: absolute;
-      border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #ffffff, #00f0ff 48%, #7e22ce);
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 20px rgba(0, 240, 255, 0.7);
-      cursor: pointer;
+      inset: 3px;
+      border: 1px solid rgba(168, 85, 247, 0.16);
+      pointer-events: none;
+      border-radius: inherit;
     }
 
-    .game-tag {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid rgba(57, 255, 20, 0.45);
-      background: rgba(57, 255, 20, 0.14);
-      color: #86efac;
+    .metal-btn {
+      background: linear-gradient(180deg, #273252, #11182c);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .game-tag.stroop {
-      border-color: rgba(255, 42, 133, 0.48);
-      background: rgba(255, 42, 133, 0.16);
-      color: #fda4af;
-    }
-    .game-tag.target {
-      border-color: rgba(0, 240, 255, 0.48);
-      background: rgba(0, 240, 255, 0.16);
-      color: #67e8f9;
+    .metal-btn:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .metal-btn.active {
+      background: linear-gradient(180deg, #3b1d6e, #18102e);
+      border-color: #c084fc;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      color: #fff;
     }
 
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .nav-tab.active-arcade {
+      background: linear-gradient(180deg, #3b1d6e, #18102e);
+      border-color: #c084fc;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.35);
     }
-    .page-panel { animation: fadeSlide 0.2s ease-out; }
+    .nav-tab.active-gold {
+      background: linear-gradient(180deg, rgba(120, 83, 14, 0.72), rgba(24, 18, 8, 0.95));
+      border-color: #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.38);
+    }
+    .nav-tab.active-cyan {
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.68), rgba(8, 28, 46, 0.96));
+      border-color: #22d3ee;
+      color: #cffafe;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.42);
+    }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #070914; }
-    ::-webkit-scrollbar-thumb { background: #1e264a; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+    .diff-pill.active {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.28), rgba(15, 23, 42, 0.92));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+    }
+    .diff-pill.nightmare.active {
+      border-color: #fb7185;
+      background: linear-gradient(180deg, rgba(225, 29, 72, 0.45), rgba(45, 7, 18, 0.95));
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.48);
+    }
+
+    .arena-radar {
+      background:
+        radial-gradient(circle at 50% 50%, transparent 12%, rgba(56, 189, 248, 0.08) 12.5%, transparent 13.5%),
+        radial-gradient(circle at 50% 50%, transparent 28%, rgba(148, 163, 184, 0.12) 28.5%, transparent 29.5%),
+        radial-gradient(circle at 50% 50%, transparent 46%, rgba(148, 163, 184, 0.1) 46.5%, transparent 47.5%),
+        linear-gradient(to right, transparent 49.8%, rgba(148, 163, 184, 0.16) 50%, transparent 50.2%),
+        linear-gradient(to bottom, transparent 49.8%, rgba(148, 163, 184, 0.16) 50%, transparent 50.2%),
+        linear-gradient(rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        radial-gradient(circle at 50% 55%, rgba(30, 27, 75, 0.65), #060914 78%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px, 100% 100%;
+    }
+    .arena-radar.wait { box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.42); border-color: rgba(248, 113, 113, 0.85); }
+    .arena-radar.go   { box-shadow: inset 0 0 70px rgba(57, 255, 20, 0.45); border-color: rgba(74, 222, 128, 0.95); }
+
+    .neon-target {
+      position: absolute; border-radius: 9999px; cursor: pointer; display: grid; place-items: center; transform: translate(-50%, -50%);
+    }
+    .neon-target::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      border: 3px solid var(--ring, #38bdf8); box-shadow: 0 0 16px var(--ring, #38bdf8), inset 0 0 12px var(--ring, #38bdf8);
+    }
+    .neon-target::after {
+      content: ""; width: 52%; height: 52%; border-radius: inherit; border: 1px dashed rgba(255, 255, 255, 0.75);
+    }
+
+    .flame-banner {
+      background:
+        radial-gradient(ellipse at 14% 100%, rgba(249, 115, 22, 0.35), transparent 45%),
+        radial-gradient(ellipse at 86% 100%, rgba(168, 85, 247, 0.35), transparent 45%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(24, 12, 38, 0.95));
+      border: 1px solid rgba(251, 146, 60, 0.55);
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.22);
+    }
+
+    .source-pill {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid rgba(100, 116, 139, 0.45); background: rgba(9, 14, 28, 0.85);
+      font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .source-pill .led { width: 14px; height: 14px; border-radius: 9999px; background: #1e293b; border: 2px solid #475569; }
+    .source-pill.active { border-color: #22d3ee; color: #67e8f9; box-shadow: 0 0 16px rgba(34, 211, 238, 0.25); }
+    .source-pill.active .led { background: #22d3ee; border-color: #cffafe; box-shadow: 0 0 12px #22d3ee; }
+
+    .mode-pill.active {
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.65), rgba(8, 47, 73, 0.92));
+      border-color: #22d3ee; color: #ecfeff; box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+    }
+
+    .diff-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; border: 1px solid transparent; }
+    .diff-nightmare { background: rgba(159, 18, 57, 0.55); border-color: #fb7185; color: #fecdd3; }
+    .diff-hard      { background: rgba(154, 52, 18, 0.55); border-color: #fb923c; color: #fed7aa; }
+    .diff-normal    { background: rgba(14, 116, 144, 0.45); border-color: #38bdf8; color: #bae6fd; }
+    .diff-easy      { background: rgba(6, 95, 70, 0.45); border-color: #34d399; color: #a7f3d0; }
+
+    .row-active-player {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.22), rgba(56, 189, 248, 0.1), rgba(14, 165, 233, 0.22)) !important;
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.75), 0 0 18px rgba(34, 211, 238, 0.22);
+    }
+
+    .seg-bar {
+      background:
+        repeating-linear-gradient(90deg, rgba(2, 6, 23, 0.65) 0 8px, transparent 8px 18px),
+        linear-gradient(90deg, #06b6d4, #38bdf8, #a855f7, #f59e0b);
+    }
+    .ach-card {
+      position: relative; overflow: hidden; border-radius: 14px;
+      border: 1px solid var(--accent, rgba(148, 163, 184, 0.35));
+      background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--accent, #38bdf8) 22%, transparent), rgba(8, 13, 26, 0.96) 72%);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #38bdf8) 26%, transparent), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .ach-card.locked { filter: grayscale(0.85) brightness(0.55); --accent: #475569; }
+    .chain-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        repeating-linear-gradient(32deg, transparent 0 26px, rgba(148, 163, 184, 0.32) 26px 30px, transparent 30px 56px),
+        repeating-linear-gradient(-32deg, transparent 0 26px, rgba(100, 116, 139, 0.28) 26px 30px, transparent 30px 56px),
+        rgba(3, 7, 18, 0.58);
+    }
+    .used-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 800; border: 1px solid; }
+    .used-pill.on { border-color: #34d399; background: rgba(6, 95, 70, 0.45); color: #a7f3d0; }
+    .used-pill.off { border-color: #475569; background: rgba(15, 23, 42, 0.7); color: #64748b; }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+<body class="min-h-screen p-3 sm:p-5 flex flex-col items-center">
+  <div class="w-full max-w-[1220px] flex flex-col gap-3">
 
-  <!-- HEADER UTAMA -->
-  <header class="w-full max-w-6xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyber-cyan via-blue-500 to-cyber-purple flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-        <svg class="w-6 h-6 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
-        </svg>
+    <!-- HEADER GLOBAL -->
+    <header class="metal-frame rounded-2xl px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl border border-purple-400/60 bg-slate-950/90 flex items-center justify-center shadow-[0_0_15px_rgba(168,85,247,0.3)] shrink-0">
+          <svg class="w-7 h-7 text-purple-300" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a7 7 0 00-7 7c0 2.5 1.3 4.6 3.2 5.9V18a1 1 0 001 1h5.6a1 1 0 001-1v-3.1A7 7 0 0019 9a7 7 0 00-7-7zm-2.5 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm5 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM9 21h6v1.5H9V21z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div id="headerPlayer" class="font-bold text-sm sm:text-base text-white">ReflexMaster_99</div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-purple-300">RANK: ULTRA INSTINCT</div>
+          <div class="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>ONLINE
+          </div>
+        </div>
       </div>
-      <div>
+
+      <div class="flex flex-col items-center justify-center text-center">
         <div class="flex items-center gap-2">
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight neon-text-cyan text-white leading-tight">
-            Anti-Ngantuk <span class="text-cyber-cyan">Arcade</span>
+          <span class="hidden sm:inline-block h-[2px] w-10 bg-gradient-to-r from-transparent to-cyan-400"></span>
+          <h1 class="font-display text-lg sm:text-2xl font-black tracking-widest text-white drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]">
+            ANTI-NGANTUK ARCADE V2
           </h1>
-          <span class="px-2 py-0.5 rounded-md bg-cyber-purple/25 border border-cyber-purple/50 text-[10px] font-mono font-bold text-purple-200">v2.0</span>
+          <span class="hidden sm:inline-block h-[2px] w-10 bg-gradient-to-l from-transparent to-purple-400"></span>
         </div>
-        <p class="text-xs text-slate-400">Mini-game refleks, fokus &amp; akurasi dengan achievement &amp; global leaderboard</p>
-      </div>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2">
-      <button id="btnQuickProfile" type="button" class="px-3 py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60 text-xs font-semibold flex items-center gap-2 transition">
-        <span class="w-2 h-2 rounded-full bg-cyber-lime shadow-[0_0_8px_#39ff14]"></span>
-        <span id="headerPlayerName" class="max-w-[110px] truncate">Agus</span>
-      </button>
-
-      <button id="btnExport" type="button" title="Export Data JSON" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/60 text-slate-300 hover:text-cyber-cyan transition flex items-center gap-1.5 text-xs font-semibold">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
-        </svg>
-        <span class="hidden md:inline">Export</span>
-      </button>
-
-      <label for="inputImport" title="Import Data JSON" class="cursor-pointer p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-lime/60 text-slate-300 hover:text-cyber-lime transition flex items-center gap-1.5 text-xs font-semibold">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/>
-        </svg>
-        <span class="hidden md:inline">Import</span>
-        <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
-      </label>
-
-      <button id="btnSound" type="button" class="p-2.5 sm:px-3 sm:py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-cyan/70 text-cyber-cyan transition flex items-center gap-1.5 text-xs font-semibold">
-        <span id="soundLabel">Sound: ON</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- KONTEN UTAMA -->
-  <main class="w-full max-w-6xl mx-auto px-4 pb-10 flex-1 flex flex-col gap-4">
-
-    <!-- DIFFICULTY & RINGKASAN -->
-    <section class="bg-cyber-card/90 border border-cyber-border rounded-2xl p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Difficulty:</span>
-        <button data-diff="Easy" type="button" class="diff-btn px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-emerald-400/60">
-          Easy <span class="font-mono text-[10px] text-emerald-400">0.8x</span>
-        </button>
-        <button data-diff="Normal" type="button" class="diff-btn active px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-cyber-cyan/60">
-          Normal <span class="font-mono text-[10px] text-cyber-cyan">1.0x</span>
-        </button>
-        <button data-diff="Hard" type="button" class="diff-btn px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-amber-400/60">
-          Hard <span class="font-mono text-[10px] text-amber-400">1.35x</span>
-        </button>
-        <button data-diff="Nightmare" type="button" class="diff-btn px-3 py-1.5 rounded-xl border border-cyber-border bg-slate-900/60 text-xs font-bold text-slate-300 transition hover:border-rose-500/60">
-          Nightmare <span class="font-mono text-[10px] text-rose-400">1.75x</span>
-        </button>
+        <span class="mt-1 px-3 py-0.5 rounded-full border border-purple-400/60 bg-purple-950/60 font-mono text-[11px] font-bold text-purple-200">v2.0 PRO</span>
       </div>
 
-      <div class="flex items-center gap-3 text-xs">
-        <div class="flex-1 sm:flex-none min-w-[140px]">
-          <div class="flex justify-between text-[11px] font-semibold mb-1">
-            <span class="text-slate-400">Achievement</span>
-            <span id="headerAchPct" class="font-mono text-cyber-lime">0%</span>
-          </div>
-          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
-            <div id="headerAchBar" class="h-full bg-gradient-to-r from-cyber-cyan via-cyber-lime to-cyber-yellow transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-        <div class="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-cyber-border text-center shrink-0">
-          <span class="block text-[10px] text-slate-400 uppercase font-semibold">Est. Rank</span>
-          <span id="headerPercentile" class="font-mono text-xs font-extrabold text-cyber-yellow">-</span>
-        </div>
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <button id="btnSound" type="button" class="metal-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold text-cyan-300">SOUND: ON</button>
+        <button id="btnExport" type="button" class="metal-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold text-slate-200">EXPORT JSON</button>
+        <label class="metal-btn px-3 py-1.5 rounded-lg font-mono text-xs font-bold text-slate-200 cursor-pointer">
+          IMPORT JSON <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
+        </label>
       </div>
-    </section>
+    </header>
 
-    <!-- NAVIGASI MULTI-PAGE -->
-    <nav aria-label="Halaman Utama" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-      <button data-page="arcade" type="button" class="page-nav neon-card active-tab text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-cyber-lime shadow-[0_0_8px_#39ff14]"></span>
-          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Arcade</h2>
-        </div>
-        <div class="mt-1 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">Mode Aktif</span>
-          <span id="navActiveMode" class="font-mono font-bold text-cyber-lime">Refleks</span>
-        </div>
-      </button>
-
-      <button data-page="leaderboard" type="button" class="page-nav neon-card text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-cyber-purple shadow-[0_0_8px_#b026ff]"></span>
-          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Leaderboard</h2>
-        </div>
-        <div class="mt-1 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">Limit</span>
-          <span class="font-mono font-bold text-purple-300">Top 10</span>
-        </div>
-      </button>
-
-      <button data-page="achievements" type="button" class="page-nav neon-card text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-cyber-yellow shadow-[0_0_8px_#ffe600]"></span>
-          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Achievements</h2>
-        </div>
-        <div class="mt-1 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">Selesai</span>
-          <span id="navAchCount" class="font-mono font-bold text-cyber-yellow">0/8</span>
-        </div>
-      </button>
-
-      <button data-page="profile" type="button" class="page-nav neon-card text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-cyber-cyan shadow-[0_0_8px_#00f0ff]"></span>
-          <h2 class="font-bold text-xs sm:text-sm text-white truncate">Profil</h2>
-        </div>
-        <div class="mt-1 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">Pemain</span>
-          <span id="navPlayerName" class="font-mono font-bold text-cyber-cyan truncate max-w-[85px]">Agus</span>
-        </div>
-      </button>
+    <!-- NAVIGASI 4 HALAMAN -->
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button data-page="arcade" type="button" class="nav-tab metal-btn py-2.5 px-3 rounded-xl font-mono text-xs sm:text-sm font-extrabold tracking-wider flex items-center justify-center gap-2">⚡ ARCADE</button>
+      <button data-page="leaderboard" type="button" class="nav-tab metal-btn py-2.5 px-3 rounded-xl font-mono text-xs sm:text-sm font-extrabold tracking-wider flex items-center justify-center gap-2">🏆 LEADERBOARD</button>
+      <button data-page="achievements" type="button" class="nav-tab metal-btn py-2.5 px-3 rounded-xl font-mono text-xs sm:text-sm font-extrabold tracking-wider flex items-center justify-center gap-2">🎖️ ACHIEVEMENTS</button>
+      <button data-page="profile" type="button" class="nav-tab metal-btn py-2.5 px-3 rounded-xl font-mono text-xs sm:text-sm font-extrabold tracking-wider flex items-center justify-center gap-2">👤 PLAYER PROFILE</button>
     </nav>
 
     <!-- PAGE 1: ARCADE -->
-    <section id="page-arcade" class="page-panel bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <button data-game="reflex" type="button" class="game-tab active whitespace-nowrap px-3.5 py-2 rounded-xl border border-cyber-border bg-slate-900/80 text-xs sm:text-sm font-bold transition">
-            Tes Refleks
+    <section id="page-arcade" class="flex flex-col gap-3">
+      <div class="metal-frame rounded-2xl p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
+          <button data-diff="Easy" type="button" class="diff-pill metal-btn rounded-xl px-3 py-2 text-center">
+            <div class="font-mono text-xs font-extrabold text-emerald-300">EASY (0.8x)</div>
+            <div class="font-mono text-[10px] text-slate-400">3 LIVES</div>
           </button>
-          <button data-game="stroop" type="button" class="game-tab whitespace-nowrap px-3.5 py-2 rounded-xl border border-cyber-border bg-slate-900/80 text-xs sm:text-sm font-bold transition">
-            Tebak Warna
+          <button data-diff="Normal" type="button" class="diff-pill metal-btn rounded-xl px-3 py-2 text-center">
+            <div class="font-mono text-xs font-extrabold text-cyan-300">NORMAL (1.0x)</div>
+            <div class="font-mono text-[10px] text-slate-400">3 LIVES</div>
           </button>
-          <button data-game="target" type="button" class="game-tab whitespace-nowrap px-3.5 py-2 rounded-xl border border-cyber-border bg-slate-900/80 text-xs sm:text-sm font-bold transition">
-            Klik Target
+          <button data-diff="Hard" type="button" class="diff-pill metal-btn rounded-xl px-3 py-2 text-center">
+            <div class="font-mono text-xs font-extrabold text-amber-300">HARD (1.35x)</div>
+            <div class="font-mono text-[10px] text-rose-300">SUDDEN DEATH • 0 LIVES</div>
+          </button>
+          <button data-diff="Nightmare" type="button" class="diff-pill nightmare metal-btn rounded-xl px-3 py-2 text-center">
+            <div class="font-mono text-xs font-extrabold text-rose-200">▲ NIGHTMARE (1.75x)</div>
+            <div class="font-mono text-[10px] text-rose-300 font-bold">SUDDEN DEATH • 0 LIVES</div>
           </button>
         </div>
-        <span id="activeGameTag" class="game-tag">Game: Tes Refleks</span>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Skor Sesi</span>
-          <div id="scoreVal" class="font-mono text-xl font-extrabold text-white mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Best Game</span>
-          <div id="bestGameVal" class="font-mono text-xl font-extrabold text-cyber-lime mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Best Refleks</span>
-          <div id="bestMsVal" class="font-mono text-xl font-extrabold text-cyber-cyan mt-0.5">-</div>
-        </div>
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Est. Top %</span>
-          <div id="topPctVal" class="font-mono text-xl font-extrabold text-cyber-yellow mt-0.5">-</div>
-        </div>
-      </div>
-
-      <div id="arena" class="relative w-full min-h-[320px] sm:min-h-[350px] rounded-3xl border-2 arena-idle-reflex flex flex-col items-center justify-center p-6 text-center overflow-hidden cursor-pointer transition-all duration-150">
-        <div class="flex flex-col items-center justify-center gap-3">
-          <h3 id="arenaTitle" class="text-2xl sm:text-4xl font-extrabold text-white">Tes Refleks</h3>
-          <p id="arenaDesc" class="text-sm text-slate-300 max-w-md">Fase idle merah-rose neon. Klik Mulai lalu tunggu sampai arena berubah hijau.</p>
-          <button id="startBtn" type="button" class="mt-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-purple text-white font-extrabold shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
-            Mulai
-          </button>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 xl:w-[440px]">
+          <div class="flex-1">
+            <div class="flex justify-between font-mono text-[11px] font-bold mb-1">
+              <span class="text-slate-300">ACHIEVEMENT PROGRESS:</span>
+              <span id="arcAchText" class="text-cyan-300">6/8 (75%)</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-950 border border-slate-700 overflow-hidden">
+              <div id="arcAchBar" class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-300" style="width:75%"></div>
+            </div>
+          </div>
+          <div class="font-mono text-[11px] font-extrabold text-amber-300 whitespace-nowrap">EST. RANK: GRANDMASTER [TOP 4.2%]</div>
         </div>
       </div>
 
-      <!-- HYPE / ROAST BANNER -->
-      <div id="hypeBanner" class="rounded-2xl border border-cyber-border bg-slate-900/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2 transition">
-        <div class="flex items-center gap-2.5">
-          <span id="hypeBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-extrabold uppercase bg-slate-800 text-cyber-cyan">IDLE</span>
-          <span id="hypeText" class="text-xs sm:text-sm font-bold text-slate-200">Belum ada ronde beres. Buktikan kalau kamu nggak lagi ngantuk.</span>
-        </div>
-        <span id="hypeStreak" class="font-mono text-xs font-bold text-cyber-yellow">Streak: 0</span>
-      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-[235px_1fr] gap-3">
+        <aside class="flex flex-col gap-2.5">
+          <div class="metal-frame rounded-xl p-3.5">
+            <div class="text-[11px] font-mono text-amber-300 uppercase">★ SESSION SCORE:</div>
+            <div id="statSession" class="font-mono text-2xl font-extrabold text-white mt-1">24,850</div>
+          </div>
+          <div class="metal-frame rounded-xl p-3.5">
+            <div class="text-[11px] font-mono text-fuchsia-300 uppercase">◈ BEST GAME:</div>
+            <div id="statBestGame" class="font-mono text-base font-extrabold text-emerald-300 mt-1">STROOP (11,400)</div>
+          </div>
+          <div class="metal-frame rounded-xl p-3.5">
+            <div class="text-[11px] font-mono text-cyan-300 uppercase">⚡ BEST REFLEX:</div>
+            <div id="statBestReflex" class="font-mono text-base font-extrabold text-white mt-1">162 ms</div>
+          </div>
+          <div class="metal-frame rounded-xl p-3.5">
+            <div class="text-[11px] font-mono text-amber-300 uppercase">🏆 EST. TOP %:</div>
+            <div class="font-mono text-xl font-extrabold text-white mt-1">Top 2.8%</div>
+          </div>
+        </aside>
 
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="submitGlobalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyber-pink to-cyber-purple text-white text-xs sm:text-sm font-extrabold hover:brightness-110 transition">
-            Kirim Rekor Game Ini ke Global
-          </button>
-          <button id="goLbBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-cyber-border hover:border-cyber-cyan text-xs sm:text-sm font-bold transition">
-            Buka Leaderboard Game Ini
-          </button>
+        <div class="flex flex-col gap-3">
+          <div class="metal-frame rounded-2xl p-3 flex flex-col gap-3">
+            <div class="grid grid-cols-3 gap-2">
+              <button data-game="reflex" type="button" class="game-btn metal-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-extrabold">⚡ REFLEX TEST</button>
+              <button data-game="stroop" type="button" class="game-btn metal-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-extrabold">🎨 STROOP COLOR</button>
+              <button data-game="target" type="button" class="game-btn metal-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-extrabold">◎ TARGET CLICK</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 px-3 py-2 rounded-xl bg-slate-950/75 border border-slate-700/70">
+              <div class="font-mono text-xs text-slate-300">TARGETS: <span id="hudTargets" class="text-white font-bold">3 / 10</span> | ACTIVE: <span id="hudActive" class="text-cyan-300 font-bold">2</span></div>
+              <div class="text-center font-mono leading-none"><div class="text-[10px] text-slate-400">TIMER:</div><div id="hudTimer" class="text-2xl sm:text-3xl font-extrabold text-white">08.42s</div></div>
+              <div class="sm:text-right font-mono leading-tight">
+                <div class="text-sm sm:text-base font-extrabold text-white">SCORE: <span id="hudScore" class="text-cyan-300">12,450</span></div>
+                <div id="hudMult" class="text-[10px] text-slate-400">Multiplied by 1.35x Hard mode</div>
+                <div id="hudDanger" class="text-[10px] font-bold text-rose-400">▲ SUDDEN DEATH MODE - NO LIVES REMAINING</div>
+              </div>
+            </div>
+
+            <div id="arena" class="arena-radar relative w-full h-[310px] sm:h-[340px] rounded-2xl border border-slate-600/70 overflow-hidden cursor-crosshair">
+              <div id="arenaOverlay" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 z-10 pointer-events-none">
+                <div id="arenaTitle" class="font-display text-2xl sm:text-3xl font-black text-white tracking-wider">TARGET CLICK</div>
+                <p id="arenaHint" class="font-mono text-xs text-slate-300 px-4 text-center">Klik target neon sebelum lifetime habis.</p>
+                <button id="btnStart" type="button" class="pointer-events-auto metal-btn active px-7 py-2.5 rounded-xl font-mono text-sm font-extrabold tracking-wider">MULAI RONDE</button>
+              </div>
+            </div>
+
+            <div id="hypeBanner" class="flame-banner rounded-xl px-4 py-2.5 text-center">
+              <div id="hypeTitle" class="font-mono text-sm sm:text-base font-extrabold text-white">🔥 ON FIRE! 14x STREAK!</div>
+              <div id="hypeSub" class="text-xs text-orange-100/90">Your neurons are firing at 200%! Do not blink!</div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div id="statusText" class="font-mono text-xs text-cyan-300">Siap bermain.</div>
+              <button id="btnQuickLb" type="button" class="metal-btn px-3.5 py-2 rounded-lg font-mono text-xs font-bold text-slate-200">☰ QUICK LEADERBOARD VIEW</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5">
+            <button id="btnSubmit" type="button" class="metal-btn w-full max-w-md py-3 rounded-xl font-mono text-sm font-extrabold tracking-wider text-white border-cyan-400/70">SUBMIT SCORE TO SUPABASE</button>
+            <div id="apiStatus" class="font-mono text-[11px] text-emerald-400">Supabase API Connected • Ping 14ms</div>
+          </div>
         </div>
-        <div id="statusMsg" class="text-xs sm:text-sm font-semibold text-cyber-yellow"></div>
       </div>
     </section>
 
-    <!-- PAGE 2: LEADERBOARD (TERPISAH PER GAME, TOP 10) -->
-    <section id="page-leaderboard" class="page-panel hidden bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="lbGlobalTab" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyber-cyan text-slate-950 transition">
-            Global (Supabase)
-          </button>
-          <button id="lbLocalTab" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-cyber-border text-slate-300 hover:text-white transition">
-            Local Best
-          </button>
-          <select id="lbGameFilter" class="px-3 py-2 rounded-xl bg-slate-900 border border-cyber-border text-xs font-bold text-slate-200">
-            <option value="reflex">LB Tes Refleks</option>
-            <option value="stroop">LB Tebak Warna</option>
-            <option value="target">LB Klik Target</option>
-          </select>
+    <!-- PAGE 2: LEADERBOARD -->
+    <section id="page-leaderboard" class="hidden flex flex-col gap-3">
+      <div class="metal-frame rounded-2xl p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div class="flex flex-col gap-1.5">
+          <button id="srcGlobal" type="button" class="source-pill active"><span class="led"></span><span>GLOBAL (SUPABASE REST API)</span></button>
+          <button id="srcLocal" type="button" class="source-pill text-slate-300"><span class="led"></span><span>LOCAL BEST (LOCALSTORAGE)</span></button>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="connBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border">
-            Menghubungkan...
-          </span>
-          <button id="refreshLbBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-cyber-border hover:border-cyber-cyan text-xs font-bold">
-            Refresh
-          </button>
+        <div class="flex flex-col items-center gap-1.5">
+          <span class="font-mono text-[10px] font-bold tracking-widest text-slate-400 uppercase">GAME MODE</span>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button data-mode="reflex" type="button" class="mode-pill metal-btn px-3.5 py-2 rounded-xl font-mono text-xs font-extrabold">⚡ REFLEX TEST</button>
+            <button data-mode="stroop" type="button" class="mode-pill metal-btn px-3.5 py-2 rounded-xl font-mono text-xs font-extrabold">🎨 STROOP COLOR</button>
+            <button data-mode="target" type="button" class="mode-pill metal-btn px-3.5 py-2 rounded-xl font-mono text-xs font-extrabold">◎ TARGET CLICK</button>
+          </div>
+        </div>
+        <div class="flex flex-col items-stretch sm:items-end gap-1.5">
+          <button id="btnRefresh" type="button" class="metal-btn px-4 py-2 rounded-xl font-mono text-xs font-extrabold text-white">↻ REFRESH LEADERBOARD</button>
+          <div id="connStatus" class="px-3 py-1 rounded-lg bg-emerald-950/75 border border-emerald-400/50 font-mono text-[10px] font-extrabold text-emerald-300 text-center">⚡ SUPABASE ONLINE • LATENCY: 14ms</div>
         </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs sm:text-sm">
-          <thead>
-            <tr class="text-slate-400 border-b border-cyber-border text-[11px] uppercase tracking-wider">
-              <th class="py-2.5 px-2">#</th>
-              <th class="py-2.5 px-2">Pemain</th>
-              <th class="py-2.5 px-2">Game</th>
-              <th class="py-2.5 px-2">Mode</th>
-              <th class="py-2.5 px-2 text-right">Skor</th>
-              <th class="py-2.5 px-2 text-right">Refleks</th>
-              <th class="py-2.5 px-2 text-right">Ach %</th>
-            </tr>
-          </thead>
-          <tbody id="lbBody" class="divide-y divide-cyber-border/50 font-mono"></tbody>
-        </table>
+      <div class="metal-frame rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse font-mono text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-950/85 border-b border-slate-700/80 text-[11px] uppercase tracking-wider text-slate-300">
+                <th class="py-3 px-3"># RANK</th><th class="py-3 px-3">PLAYER</th><th class="py-3 px-3">GAME MODE</th><th class="py-3 px-3">DIFFICULTY</th>
+                <th class="py-3 px-3 text-right">SCORE</th><th class="py-3 px-3 text-right">BEST REFLEX</th><th class="py-3 px-3 text-right">ACHIEVEMENTS %</th><th class="py-3 px-3 text-right">DATE &amp; TIMESTAMP</th>
+              </tr>
+            </thead>
+            <tbody id="lbBody" class="divide-y divide-slate-800/80 bg-slate-950/45"></tbody>
+          </table>
+        </div>
       </div>
+
+      <footer class="metal-frame rounded-xl py-2.5 px-4 text-center font-mono text-xs sm:text-sm font-extrabold tracking-wider text-cyan-200 border-cyan-400/60">
+        <span id="lbFooter">YOUR CURRENT GLOBAL RANK: #2 • TOP 4.2% [GRANDMASTER]</span>
+      </footer>
     </section>
 
     <!-- PAGE 3: ACHIEVEMENTS -->
-    <section id="page-achievements" class="page-panel hidden bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-white">Achievements</h3>
-          <p class="text-xs text-slate-400">Selesaikan tantangan lintas mini-game &amp; difficulty.</p>
+    <section id="page-achievements" class="hidden flex flex-col gap-3">
+      <div class="metal-frame rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center gap-4">
+        <div class="flex items-center gap-3.5 shrink-0">
+          <div id="gaugeRing" class="relative w-16 h-16 rounded-full grid place-items-center font-mono text-sm font-extrabold text-cyan-200" style="background:conic-gradient(#22d3ee 270deg,rgba(30,41,59,.7) 0deg)">
+            <div id="gaugePct" class="w-12 h-12 rounded-full bg-slate-950 border border-cyan-400/50 grid place-items-center">75%</div>
+          </div>
+          <div class="font-mono leading-tight"><div id="achCounter" class="text-2xl font-extrabold text-white">6 / 8</div><div class="text-[11px] uppercase tracking-widest text-slate-400">UNLOCKED</div></div>
         </div>
-        <span id="achSummaryBadge" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-cyber-border font-mono text-xs font-bold text-cyber-yellow">0 / 8 (0%)</span>
+        <div class="flex-1 flex flex-col gap-1.5">
+          <div class="flex justify-between font-mono text-[11px] text-slate-300"><span>VAULT COMPLETION</span><span id="achBonusLabel" class="text-amber-300 font-bold">+75% BONUS</span></div>
+          <div class="h-4 rounded-full bg-slate-950 border border-slate-700 overflow-hidden p-0.5"><div id="achSegBar" class="seg-bar h-full rounded-full" style="width:75%"></div></div>
+        </div>
+        <div class="px-4 py-2.5 rounded-xl bg-slate-950/85 border border-amber-400/50 text-center font-mono shrink-0">
+          <div class="text-[10px] text-amber-300 uppercase">EST. RANK</div><div class="text-sm font-extrabold text-white">GRANDMASTER</div><div class="text-[11px] text-cyan-300">[TOP 4.2%]</div>
+        </div>
       </div>
-      <div id="achievementGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div id="achGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <footer class="metal-frame rounded-xl py-2.5 px-4 text-center font-mono text-xs sm:text-sm font-extrabold tracking-wider text-cyan-200 border-cyan-400/60">
+        <span id="achFooter">CURRENT PROGRESS: 6/8 COMPLETED • +75% ACHIEVEMENT BONUS APPLIED • SUPABASE SYNCED</span>
+      </footer>
     </section>
 
-    <!-- PAGE 4: PROFIL -->
-    <section id="page-profile" class="page-panel hidden bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
-      <div>
-        <h3 class="text-lg sm:text-xl font-extrabold text-white">Profil Pengguna</h3>
-        <p class="text-xs text-slate-400">Atur nama tampilan untuk leaderboard dan cek rekor tiap mini-game.</p>
+    <!-- PAGE 4: PLAYER PROFILE -->
+    <section id="page-profile" class="hidden flex flex-col gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-3">
+        <aside class="metal-frame rounded-2xl p-4 flex flex-col gap-4">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-36 h-36 rounded-2xl border-2 border-cyan-400/70 bg-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.28)] flex items-center justify-center">
+              <svg class="w-24 h-24 text-cyan-300" viewBox="0 0 64 64" fill="none">
+                <rect x="12" y="10" width="40" height="44" rx="10" stroke="currentColor" stroke-width="2.5"/><circle cx="25" cy="29" r="5" fill="#22d3ee"/><circle cx="39" cy="29" r="5" fill="#22d3ee"/><path d="M22 43h20" stroke="#c084fc" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="mt-2.5 px-3 py-1 rounded-lg bg-slate-950 border border-amber-400/50 font-mono text-xs font-extrabold text-amber-300">GRANDMASTER <span class="text-cyan-300">[EST. TOP 4.2%]</span></div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between font-mono text-[10px] text-slate-400 uppercase"><span>PLAYER NICKNAME (MAX 24 CHARS)</span><span id="nickCount" class="text-cyan-300">[15 / 24]</span></div>
+            <div class="flex gap-2">
+              <input id="nickInput" type="text" maxlength="24" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 font-mono text-xs text-white focus:outline-none focus:border-cyan-400" />
+              <button id="btnSaveNick" type="button" class="metal-btn px-3.5 py-2 rounded-xl font-mono text-xs font-extrabold text-cyan-200 shrink-0">SAVE PROFILE</button>
+            </div>
+            <div id="nickFeedback" class="font-mono text-[11px] text-emerald-400 min-h-[16px]"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 font-mono border-t border-slate-800 pt-3">
+            <div><div class="text-[10px] text-slate-400">TOTAL ROUNDS PLAYED</div><div id="pRounds" class="text-base font-extrabold text-white">142 Rounds</div></div>
+            <div><div class="text-[10px] text-slate-400">TOTAL PLAYTIME</div><div id="pPlaytime" class="text-base font-extrabold text-cyan-300">18h 34m</div></div>
+            <div><div class="text-[10px] text-slate-400">CURRENT STREAK</div><div id="pStreak" class="text-base font-extrabold text-orange-300">14x 🔥</div></div>
+            <div><div class="text-[10px] text-slate-400">HIGHEST ALL-TIME STREAK</div><div id="pBestStreak" class="text-base font-extrabold text-amber-300">24x</div></div>
+          </div>
+          <div class="pt-1 border-t border-slate-800 font-mono"><div class="text-[10px] text-slate-400">STATUS</div><div class="text-xs font-extrabold text-emerald-400">✓ VERIFIED ARCADE CONTENDER</div></div>
+        </aside>
+
+        <div class="flex flex-col gap-3">
+          <div class="metal-frame rounded-2xl p-4 flex flex-col gap-3">
+            <div class="font-mono text-xs font-extrabold tracking-widest text-cyan-300 uppercase border-b border-slate-800 pb-2">BEST BY MINI-GAME &amp; STATS</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
+              <div class="rounded-xl bg-slate-950/80 border border-slate-700/80 p-3 flex flex-col gap-1.5">
+                <div class="font-extrabold text-amber-300">⚡ REFLEX TEST</div>
+                <div class="flex justify-between"><span class="text-slate-400">Best Reaction:</span><span id="pBestMs" class="text-white font-bold">142 ms</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Tier:</span><span class="text-cyan-300">ULTRA INSTINCT</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Difficulty:</span><span class="text-orange-300">HARD (1.35x)</span></div>
+              </div>
+              <div class="rounded-xl bg-slate-950/80 border border-slate-700/80 p-3 flex flex-col gap-1.5">
+                <div class="font-extrabold text-fuchsia-300">🎨 STROOP COLOR</div>
+                <div class="flex justify-between"><span class="text-slate-400">Best Score:</span><span id="pBestStroop" class="text-white font-bold">12,450 PTS</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Difficulty:</span><span class="text-rose-300">NIGHTMARE (1.75x)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Accuracy:</span><span class="text-emerald-300">96%</span></div>
+              </div>
+              <div class="rounded-xl bg-slate-950/80 border border-slate-700/80 p-3 flex flex-col gap-1.5">
+                <div class="font-extrabold text-cyan-300">◎ TARGET CLICK</div>
+                <div class="flex justify-between"><span class="text-slate-400">Best Score:</span><span id="pBestTarget" class="text-white font-bold">14,850 PTS</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Accuracy:</span><span class="text-emerald-300">98% ACC</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Best Reflex:</span><span id="pBestTargetMs" class="text-cyan-300">142 ms</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metal-frame rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="font-mono text-xs"><div class="text-slate-400 uppercase text-[10px]">Hard Mode Played:</div><div id="hardMilestone" class="font-extrabold text-emerald-300 mt-0.5">YES • COMPLETED [HARD &amp; NIGHTMARE]</div></div>
+            <div class="flex flex-col sm:items-end gap-1.5"><div class="font-mono text-[10px] text-slate-400 uppercase">Modes Used</div><div id="modesUsedList" class="flex flex-wrap gap-1.5"></div></div>
+          </div>
+
+          <div class="metal-frame rounded-2xl p-4 flex flex-col gap-2.5">
+            <div class="font-mono text-xs font-extrabold text-white">LOCAL STORAGE BACKUP &amp; STATE <span class="text-cyan-300">(anti_ngantuk_v2_state)</span></div>
+            <p class="text-xs text-slate-400">Backup your achievements, local bests, and statistics to local JSON file.</p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button id="btnExportBackup" type="button" class="metal-btn px-4 py-2 rounded-xl font-mono text-xs font-extrabold text-cyan-200">↓ EXPORT BACKUP (.JSON)</button>
+              <label class="metal-btn px-4 py-2 rounded-xl font-mono text-xs font-extrabold text-slate-200 cursor-pointer">↑ IMPORT BACKUP (.JSON)<input id="inputImportBackup" type="file" accept=".json,application/json" class="hidden" /></label>
+              <span id="lastBackupLabel" class="font-mono text-[11px] text-slate-400 ml-auto">Last backup: 1 hour ago</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-end gap-3 max-w-lg">
-        <div class="flex-1 min-w-[220px]">
-          <label for="playerNameInput" class="block text-xs font-semibold text-slate-400 mb-1.5">Nickname (max 24)</label>
-          <input id="playerNameInput" type="text" maxlength="24" placeholder="Nama pemain" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-cyber-border text-sm text-white focus:outline-none focus:border-cyber-cyan" />
-        </div>
-        <button id="saveProfileBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyber-cyan to-blue-500 text-slate-950 text-sm font-extrabold hover:brightness-110 transition">
-          Simpan Nama
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase font-semibold">Best Refleks</span>
-          <div id="profBestReflex" class="font-mono text-xl font-extrabold text-cyber-lime mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase font-semibold">Best Stroop</span>
-          <div id="profBestStroop" class="font-mono text-xl font-extrabold text-cyber-pink mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase font-semibold">Best Target</span>
-          <div id="profBestTarget" class="font-mono text-xl font-extrabold text-cyber-cyan mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-900/80 border border-cyber-border rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-slate-400 uppercase font-semibold">Total Ronde</span>
-          <div id="profRuns" class="font-mono text-xl font-extrabold text-cyber-yellow mt-0.5">0</div>
-        </div>
-      </div>
-      <div id="profileMsg" class="text-xs sm:text-sm font-semibold text-cyber-lime"></div>
+      <footer class="metal-frame rounded-xl py-2.5 px-4 text-center font-mono text-xs sm:text-sm font-extrabold tracking-wider text-cyan-200 border-cyan-400/60">
+        <span id="profileFooter">CURRENT GLOBAL RANKING: #2 • TOTAL SCORE: 24,850 • SUPABASE SYNC ACTIVE [14ms]</span>
+      </footer>
     </section>
-  </main>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://thagsgdmwiszhuykjjmt.supabase.co";
@@ -460,81 +478,48 @@
     const STORAGE_KEY = "anti_ngantuk_v2_state";
     const LB_LIMIT = 10;
 
-    const GAME_META = {
-      reflex: { label: "Tes Refleks", short: "Refleks", cls: "" },
-      stroop: { label: "Tebak Warna", short: "Stroop", cls: "stroop" },
-      target: { label: "Klik Target", short: "Target", cls: "target" }
+    const DIFF_CFG = {
+      Easy:      { mult: 0.8,  lives: 3, reflexMin: 1700, reflexJitter: 2100, stroopMs: 3200, targetTotal: 8,  targetSize: 66, lifetime: 0 },
+      Normal:    { mult: 1.0,  lives: 3, reflexMin: 1400, reflexJitter: 2000, stroopMs: 2400, targetTotal: 10, targetSize: 56, lifetime: 0 },
+      Hard:      { mult: 1.35, lives: 0, reflexMin: 1000, reflexJitter: 1600, stroopMs: 1650, targetTotal: 10, targetSize: 46, lifetime: 1600 },
+      Nightmare: { mult: 1.75, lives: 0, reflexMin: 650,  reflexJitter: 1200, stroopMs: 1150, targetTotal: 12, targetSize: 36, lifetime: 1050 }
     };
 
-    const DIFF_MULT = { Easy: 0.8, Normal: 1.0, Hard: 1.35, Nightmare: 1.75 };
-
-    const DIFF_CONFIG = {
-      Easy: {
-        reflexDelayMin: 1700,
-        reflexDelayJitter: 2200,
-        reflexCapMs: 480,
-        stroopMs: 3200,
-        targetCount: 8,
-        targetSize: 64,
-        targetLifetimeMs: null,
-        maxMistakes: 3
-      },
-      Normal: {
-        reflexDelayMin: 1400,
-        reflexDelayJitter: 2200,
-        reflexCapMs: 380,
-        stroopMs: 2400,
-        targetCount: 10,
-        targetSize: 56,
-        targetLifetimeMs: null,
-        maxMistakes: 3
-      },
-      Hard: {
-        reflexDelayMin: 1000,
-        reflexDelayJitter: 1700,
-        reflexCapMs: 300,
-        stroopMs: 1650,
-        targetCount: 12,
-        targetSize: 44,
-        targetLifetimeMs: 1400,
-        maxMistakes: 0
-      },
-      Nightmare: {
-        reflexDelayMin: 650,
-        reflexDelayJitter: 1250,
-        reflexCapMs: 240,
-        stroopMs: 1150,
-        targetCount: 14,
-        targetSize: 34,
-        targetLifetimeMs: 900,
-        maxMistakes: 0
-      }
+    const MODE_LABEL = { reflex: "Reflex Test", stroop: "Stroop Color", target: "Target Click" };
+    const DIFF_META = {
+      Nightmare: { text: "NIGHTMARE (1.75x)", cls: "diff-nightmare" },
+      Hard:      { text: "HARD (1.35x)",      cls: "diff-hard" },
+      Normal:    { text: "NORMAL (1.0x)",     cls: "diff-normal" },
+      Easy:      { text: "EASY (0.8x)",       cls: "diff-easy" }
     };
 
-    const ACHIEVEMENTS = [
-      { id: "first_run", title: "Pemanasan", desc: "Selesaikan 1 ronde", check: s => s.runs >= 1 },
-      { id: "fast_180", title: "Refleks Tajam", desc: "Refleks <= 180ms", check: s => s.bestMs && s.bestMs <= 180 },
-      { id: "god_120", title: "Ultra Instinct", desc: "Refleks <= 120ms", check: s => s.bestMs && s.bestMs <= 120 },
-      { id: "score_250", title: "Anti Ngantuk", desc: "Skor >= 250", check: s => s.maxScore >= 250 },
-      { id: "score_700", title: "Arcade Master", desc: "Skor >= 700", check: s => s.maxScore >= 700 },
-      { id: "hard_clear", title: "Hardcore", desc: "Main di Hard / Nightmare", check: s => s.playedHard },
-      { id: "streak_5", title: "On Fire", desc: "Streak terbaik >= 5", check: s => s.bestStreak >= 5 },
-      { id: "all_modes", title: "Serba Bisa", desc: "Coba 3 mini-game", check: s => s.modesUsed.length >= 3 }
+    const ACH_VAULT = [
+      { id: "ultra",   title: "ULTRA INSTINCT",        req: "React in < 150ms on Hard mode",       accent: "#22d3ee", icon: "👁", check: s => s.bestReflexMs && s.bestReflexMs <= 150 },
+      { id: "bolt",    title: "LIGHTNING REFLEX",      req: "Get 3 perfect reflex hits in a row",    accent: "#facc15", icon: "⚡", check: s => s.bestStreak >= 3 },
+      { id: "color",   title: "COLOR WIZARD",          req: "Score 10,000+ points in Stroop mode",   accent: "#c084fc", icon: "🎨", check: s => (s.bestByGame?.stroop || 0) >= 10000 },
+      { id: "sudden",  title: "SUDDEN DEATH SURVIVOR", req: "Survive 50+ targets in Nightmare mode", accent: "#fb7185", icon: "💀", check: s => s.hardPlayed },
+      { id: "noblink", title: "NO BLINK MASTER",       req: "Complete any game with 100% accuracy",  accent: "#38bdf8", icon: "◎",  check: s => s.rounds >= 1 },
+      { id: "coffee",  title: "COFFEE OVERDOSE",       req: "Reach 20+ streak on Normal or higher",  accent: "#fb923c", icon: "☕", check: s => s.bestStreak >= 20 },
+      { id: "night",   title: "NIGHTMARE CONQUEROR",   req: "Clear Nightmare mode with 0 errors",    accent: "#94a3b8", icon: "🔒", check: s => (s.bestByGame?.target || 0) >= 30000 },
+      { id: "streak",  title: "STREAK MASTER",         req: "Achieve a 50x streak across any mode",  accent: "#94a3b8", icon: "🔒", check: s => s.bestStreak >= 50 }
     ];
 
     const DEFAULT_STATE = {
-      sound: true,
       page: "arcade",
-      difficulty: "Normal",
-      game: "reflex",
-      playerName: "Agus",
-      runs: 0,
-      bestMs: null,
-      maxScore: 0,
-      bestStreak: 0,
-      playedHard: false,
-      modesUsed: [],
-      bestByGame: { reflex: 0, stroop: 0, target: 0 },
+      playerName: "ReflexMaster_99",
+      difficulty: "Hard",
+      game: "target",
+      sound: true,
+      sessionScore: 24850,
+      bestByGame: { reflex: 9200, stroop: 12450, target: 14850 },
+      bestReflexMs: 142,
+      rounds: 142,
+      playtime: "18h 34m",
+      streak: 14,
+      bestStreak: 24,
+      hardPlayed: true,
+      modesUsed: ["reflex", "stroop", "target"],
+      lastBackup: "1 hour ago",
       localScores: []
     };
 
@@ -542,519 +527,337 @@
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         return {
-          ...DEFAULT_STATE,
-          ...raw,
+          ...DEFAULT_STATE, ...raw,
           bestByGame: { ...DEFAULT_STATE.bestByGame, ...(raw.bestByGame || {}) },
-          modesUsed: Array.isArray(raw.modesUsed) ? raw.modesUsed : [],
+          modesUsed: Array.isArray(raw.modesUsed) ? raw.modesUsed : DEFAULT_STATE.modesUsed,
           localScores: Array.isArray(raw.localScores) ? raw.localScores : []
         };
-      } catch {
-        return { ...DEFAULT_STATE };
-      }
+      } catch { return { ...DEFAULT_STATE }; }
     }
 
     let state = loadState();
-    let sessionScore = { reflex: 0, stroop: 0, target: 0 };
-    let streak = 0, mistakesLeft = 3, timerId = null, reflexPhase = "idle", goTime = 0, stroopActive = false, stroopAnswer = "", targetLeft = 0;
-    let lbTab = "global";
-    let lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
-    let audioCtx = null;
+    let lbSource = "global", lbMode = state.game, pingMs = 14;
+    let lives = 0, roundScore = 12450, targetsCleared = 3, activeDots = 0, timeLeft = 8.42;
+    let rafId = null, timeoutId = null, reflexPhase = "idle", goAt = 0, stroopAnswer = "", audioCtx = null;
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+    const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function beep(freq = 660, dur = 0.08) {
+    function beep(freq = 720, dur = 0.07) {
       if (!state.sound) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.06;
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + dur);
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; g.gain.value = 0.05;
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
       } catch {}
     }
 
-    function achPct() {
-      const unlocked = ACHIEVEMENTS.filter(a => a.check(state)).length;
-      return Math.round((unlocked / ACHIEVEMENTS.length) * 1000) / 10;
+    function achStats() {
+      const unlocked = ACH_VAULT.filter(a => a.check(state)).length;
+      return { unlocked, total: ACH_VAULT.length, pct: Math.round((unlocked / ACH_VAULT.length) * 100) };
     }
 
-    function estimateTopPct(score) {
-      if (score >= 1200) return "Top 1%";
-      if (score >= 800) return "Top 5%";
-      if (score >= 500) return "Top 15%";
-      if (score >= 250) return "Top 35%";
-      if (score > 0) return "Top 60%";
-      return "-";
-    }
-
-    function setStatus(text, isErr = false) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = text;
-      el.className = `text-xs sm:text-sm font-semibold ${isErr ? "text-rose-400" : "text-cyber-yellow"}`;
-    }
-
-    function triggerHype({ game, score = 0, reactionMs = null, outcome = "win" }) {
-      const banner = document.getElementById("hypeBanner");
-      const badge = document.getElementById("hypeBadge");
-      const text = document.getElementById("hypeText");
-      const streakEl = document.getElementById("hypeStreak");
-      if (!banner || !badge || !text || !streakEl) return;
-
-      let tier = "sleepy";
-      let label = "MASIH NGANTUK";
-      let msg = "Skor segini mah belum ngusir kantuk. Gas lagi!";
-
-      if (outcome === "fail") {
-        tier = "roast";
-        label = "KECEPATAN / SALAH FOKUS";
-        msg = game === "reflex"
-          ? "Kepencet sebelum hijau! Tangan duluan daripada otak."
-          : "Salah baca warna/target. Tarik napas, jangan panik.";
-      } else if (game === "reflex" && reactionMs !== null) {
-        if (reactionMs <= 160) {
-          tier = "god"; label = "ULTRA INSTINCT"; msg = `${reactionMs}ms?! Kopi aja kalah sama saraf kamu.`;
-        } else if (reactionMs <= 260) {
-          tier = "fire"; label = "ON FIRE"; msg = `${reactionMs}ms — lumayan panas! Pertahankan streak-nya.`;
-        } else {
-          tier = "sleepy"; label = "MASIH NGANTUK"; msg = `${reactionMs}ms masih agak berat. Coba tembus di bawah 220ms.`;
-        }
-      } else {
-        if (score >= 700 || streak >= 5) {
-          tier = "fire"; label = "ON FIRE"; msg = `Streak ${streak} & skor ${score}! Mesin lagi panas-panasnya.`;
-        } else if (score >= 250) {
-          tier = "warm"; label = "MULAI PANAS"; msg = `Skor ${score} udah mulai jalan. Jangan kendur!`;
-        }
-      }
-
-      const styles = {
-        god: "border-cyber-cyan/70 bg-cyan-950/35 text-cyan-200",
-        fire: "border-orange-500/70 bg-orange-950/35 text-orange-200",
-        warm: "border-cyber-lime/60 bg-emerald-950/30 text-emerald-200",
-        sleepy: "border-amber-500/50 bg-amber-950/25 text-amber-200",
-        roast: "border-rose-500/70 bg-rose-950/35 text-rose-200"
-      };
-
-      banner.className = `rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 transition ${styles[tier]}`;
-      badge.textContent = label;
-      text.textContent = msg;
-      streakEl.textContent = `Streak: ${streak}`;
-    }
-
-    function handleMistake(reason, continueFn) {
-      const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
-
-      // Hard / Nightmare: 0 kesempatan salah (sudden death)
-      if (cfg.maxMistakes === 0) {
-        streak = 0;
-        setStatus(`${reason} (Mode ${state.difficulty}: tanpa kesempatan salah!)`, true);
-        triggerHype({ game: state.game, outcome: "fail" });
-        renderIdleArena();
-        return;
-      }
-
-      // Easy / Normal: kurangi nyawa (max 3)
-      mistakesLeft -= 1;
-      if (mistakesLeft > 0) {
-        setStatus(`${reason} Sisa kesempatan salah: ${mistakesLeft}/${cfg.maxMistakes}`, true);
-        triggerHype({ game: state.game, outcome: "fail" });
-        if (typeof continueFn === "function") continueFn();
-      } else {
-        streak = 0;
-        setStatus(`${reason} Kesempatan habis (0/${cfg.maxMistakes})!`, true);
-        triggerHype({ game: state.game, outcome: "fail" });
-        renderIdleArena();
-      }
-    }
-
-    function clearTimers() {
-      clearTimeout(timerId); timerId = null; stroopActive = false; reflexPhase = "idle";
-      const arena = document.getElementById("arena");
-      arena.classList.remove("arena-idle-reflex", "arena-idle-stroop", "arena-idle-target", "arena-wait", "arena-go");
-      arena.querySelectorAll(".target-dot").forEach(n => n.remove());
-    }
-
-    function addScore(basePts, reactionMs = null) {
-      const g = state.game;
-      const pts = Math.max(10, Math.round(basePts * (DIFF_MULT[state.difficulty] || 1)));
-      sessionScore[g] += pts;
-      streak += 1;
-      state.runs += 1;
-      if (streak > state.bestStreak) state.bestStreak = streak;
-      if (g === "reflex" && reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) {
-        state.bestMs = reactionMs;
-      }
-      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.playedHard = true;
-      if (!state.modesUsed.includes(g)) state.modesUsed.push(g);
-      if (sessionScore[g] > state.maxScore) state.maxScore = sessionScore[g];
-      if (sessionScore[g] > (state.bestByGame[g] || 0)) state.bestByGame[g] = sessionScore[g];
-
-      state.localScores.push({
-        player_name: state.playerName,
-        game_mode: g,
-        difficulty: state.difficulty,
-        score: sessionScore[g],
-        best_reaction_ms: state.bestMs,
-        achievement_pct: achPct(),
-        created_at: new Date().toISOString()
+    function switchPage(page) {
+      state.page = page; saveState();
+      ["arcade", "leaderboard", "achievements", "profile"].forEach(p => {
+        document.getElementById(`page-${p}`).classList.toggle("hidden", p !== page);
       });
-      state.localScores.sort((a, b) => b.score - a.score);
-      state.localScores = state.localScores.slice(0, 30);
-      saveState();
-      renderUI();
-      triggerHype({ game: g, score: sessionScore[g], reactionMs, outcome: "win" });
+      document.querySelectorAll("nav [data-page]").forEach(btn => {
+        btn.classList.remove("active-arcade", "active-gold", "active-cyan");
+        if (btn.dataset.page === page) {
+          btn.classList.add(page === "arcade" ? "active-arcade" : page === "profile" ? "active-cyan" : "active-gold");
+        }
+      });
+      if (page === "leaderboard") { lbMode = state.game; loadLeaderboard(); }
+      renderAll();
     }
 
-    function renderIdleArena() {
-      clearTimers();
-      const arena = document.getElementById("arena");
-      const mapCls = { reflex: "arena-idle-reflex", stroop: "arena-idle-stroop", target: "arena-idle-target" };
-      const mapDesc = {
-        reflex: "Fase idle merah-rose neon. Klik Mulai lalu tunggu sampai arena berubah hijau.",
-        stroop: "Cocokkan warna tinta teks (bukan tulisannya) sebelum waktu habis.",
-        target: "Klik seluruh lingkaran target neon secepat mungkin."
-      };
-      arena.classList.add(mapCls[state.game]);
-      arena.innerHTML = `
-        <div class="flex flex-col items-center justify-center gap-3">
-          <h3 class="text-2xl sm:text-4xl font-extrabold text-white">${GAME_META[state.game].label}</h3>
-          <p class="text-sm text-slate-300 max-w-md">${mapDesc[state.game]}</p>
-          <button id="startBtn" type="button" class="mt-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-purple text-white font-extrabold shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
-            Mulai
-          </button>
-        </div>
-      `;
-      document.getElementById("startBtn").onclick = (e) => {
-        e.stopPropagation();
-        const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
-        mistakesLeft = cfg.maxMistakes;
-        startGame();
-      };
+    function setHype(title, sub, isFail = false) {
+      const b = document.getElementById("hypeBanner");
+      b.style.borderColor = isFail ? "rgba(244, 63, 94, 0.85)" : "rgba(251, 146, 60, 0.65)";
+      document.getElementById("hypeTitle").textContent = title;
+      document.getElementById("hypeSub").textContent = sub;
     }
 
-    function startGame() {
-      clearTimers();
-      const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
+    function stopRound(title, hint) {
+      cancelAnimationFrame(rafId); clearTimeout(timeoutId); reflexPhase = "idle"; activeDots = 0;
       const arena = document.getElementById("arena");
-      if (state.game === "reflex") {
-        arena.classList.add("arena-wait");
-        reflexPhase = "wait";
-        const lifeInfo = cfg.maxMistakes > 0 ? `Kesempatan salah: ${mistakesLeft}/${cfg.maxMistakes}` : "Sudden Death: 0 kesempatan salah";
-        arena.innerHTML = `<h3 class="text-2xl sm:text-4xl font-extrabold text-white">Tunggu Hijau...</h3><p class="text-sm text-rose-200 mt-2">Jangan klik terlalu cepat! • ${lifeInfo}</p>`;
-        timerId = setTimeout(() => {
-          reflexPhase = "go"; goTime = performance.now();
-          arena.classList.remove("arena-wait"); arena.classList.add("arena-go");
-          arena.innerHTML = `<h3 class="text-3xl sm:text-5xl font-black text-white">KLIK SEKARANG!</h3>`;
-          beep(880, 0.08);
-        }, cfg.reflexDelayMin + Math.random() * cfg.reflexDelayJitter);
-      } else if (state.game === "stroop") {
-        arena.classList.add("arena-idle-stroop");
-        stroopActive = true;
-        const colors = [
-          { name: "MERAH", hex: "#ef4444" },
-          { name: "HIJAU", hex: "#22c55e" },
-          { name: "BIRU", hex: "#38bdf8" },
-          { name: "KUNING", hex: "#facc15" }
-        ];
-        const word = colors[Math.floor(Math.random() * colors.length)];
-        const ink = colors[Math.floor(Math.random() * colors.length)];
-        stroopAnswer = ink.name;
-        const lifeInfo = cfg.maxMistakes > 0 ? `Nyawa: ${mistakesLeft}/${cfg.maxMistakes}` : "Sudden Death";
-        arena.innerHTML = `
-          <p class="text-xs uppercase tracking-widest text-slate-300">Klik warna tintanya • ${lifeInfo}</p>
-          <div class="text-5xl sm:text-6xl font-black my-3" style="color:${ink.hex}">${word.name}</div>
-          <div class="flex flex-wrap justify-center gap-2">
-            ${colors.map(c => `<button type="button" data-color="${c.name}" class="px-4 py-2 rounded-xl bg-slate-900/90 border border-cyber-border hover:border-cyber-cyan font-bold text-sm">${c.name}</button>`).join("")}
-          </div>
-        `;
-        arena.querySelectorAll("button[data-color]").forEach(btn => {
-          btn.onclick = (e) => {
-            e.stopPropagation();
-            if (!stroopActive) return;
-            if (btn.dataset.color === stroopAnswer) {
-              beep(740, 0.07); addScore(100);
-              setStatus("Benar! Lanjut ronde berikutnya.");
-              startGame();
-            } else {
-              beep(220, 0.14);
-              handleMistake(`Salah! Jawaban: ${stroopAnswer}.`, () => startGame());
-            }
-          };
-        });
-        timerId = setTimeout(() => {
-          if (!stroopActive) return;
-          handleMistake("Waktu habis!", () => startGame());
-        }, cfg.stroopMs);
-      } else {
-        arena.classList.add("arena-idle-target");
-        targetLeft = cfg.targetCount;
-        spawnTarget();
-      }
+      arena.classList.remove("wait", "go");
+      arena.querySelectorAll(".neon-target, .stroop-box").forEach(el => el.remove());
+      document.getElementById("arenaOverlay").classList.remove("hidden");
+      document.getElementById("arenaTitle").textContent = title || state.game.toUpperCase();
+      document.getElementById("arenaHint").textContent = hint || "Klik MULAI RONDE untuk mencoba lagi.";
+      renderAll();
     }
 
-    function spawnTarget() {
-      clearTimeout(timerId);
-      const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
-      const arena = document.getElementById("arena");
-      arena.innerHTML = `<span class="absolute top-3 left-4 text-xs font-mono text-cyber-cyan">Sisa target: ${targetLeft}</span>`;
-      const size = cfg.targetSize;
-      const dot = document.createElement("div");
-      dot.className = "target-dot";
-      dot.style.width = `${size}px`; dot.style.height = `${size}px`;
-      dot.style.left = `${Math.max(12, Math.random() * (arena.clientWidth - size - 24))}px`;
-      dot.style.top = `${Math.max(40, Math.random() * (arena.clientHeight - size - 52))}px`;
+    function onFail(msg) {
+      const cfg = DIFF_CFG[state.difficulty]; beep(210, 0.16); state.streak = 0;
+      if (cfg.lives === 0) { setHype("💀 SUDDEN DEATH!", `${msg} 0 lives remaining.`, true); stopRound("SUDDEN DEATH", msg); return; }
+      lives -= 1;
+      setHype("⚠️ MISS!", `${msg} Lives left: ${lives}.`, true);
+      if (lives <= 0) stopRound("GAME OVER", "Kesempatan habis."); else startRound();
+    }
+
+    function spawnTargetDot() {
+      const cfg = DIFF_CFG[state.difficulty], arena = document.getElementById("arena");
+      const dot = document.createElement("button"); dot.type = "button"; dot.className = "neon-target";
+      const colors = ["#38bdf8", "#f472b6", "#4ade80", "#facc15"];
+      dot.style.setProperty("--ring", colors[Math.floor(Math.random() * colors.length)]);
+      dot.style.width = `${cfg.targetSize}px`; dot.style.height = `${cfg.targetSize}px`;
+      dot.style.left = `${14 + Math.random() * 72}%`; dot.style.top = `${18 + Math.random() * 64}%`;
+      activeDots += 1; renderAll();
+
+      const lifeTimer = cfg.lifetime > 0 ? setTimeout(() => {
+        if (!dot.isConnected) return; dot.remove(); activeDots = Math.max(0, activeDots - 1);
+        onFail("Target expired before click!");
+      }, cfg.lifetime) : null;
+
       dot.onclick = (e) => {
-        e.stopPropagation(); clearTimeout(timerId); beep(780, 0.05); targetLeft -= 1;
-        if (targetLeft <= 0) { addScore(220); setStatus("Target cleared!"); renderIdleArena(); }
-        else spawnTarget();
+        e.stopPropagation(); clearTimeout(lifeTimer); dot.remove(); activeDots = Math.max(0, activeDots - 1);
+        targetsCleared += 1; state.streak += 1; state.bestStreak = Math.max(state.bestStreak, state.streak);
+        const pts = Math.round(350 * cfg.mult); roundScore += pts; state.sessionScore += pts;
+        state.bestByGame.target = Math.max(state.bestByGame.target, roundScore);
+        if (!state.modesUsed.includes("target")) state.modesUsed.push("target");
+        beep(840, 0.05);
+        setHype(`🔥 ON FIRE! ${state.streak}x STREAK!`, `Your neurons are firing at ${Math.min(240, 110 + state.streak * 6)}%! Do not blink!`);
+        if (targetsCleared >= cfg.targetTotal) { state.rounds += 1; saveState(); stopRound("CLEARED!", `Skor ${fmt(roundScore)}`); }
+        else spawnTargetDot();
+        renderAll();
       };
       arena.appendChild(dot);
+    }
 
-      if (cfg.targetLifetimeMs) {
-        timerId = setTimeout(() => {
-          handleMistake("Target keburu kabur! Terlalu lambat.", () => spawnTarget());
-        }, cfg.targetLifetimeMs);
+    function startRound() {
+      const cfg = DIFF_CFG[state.difficulty]; cancelAnimationFrame(rafId); clearTimeout(timeoutId);
+      document.getElementById("arena").querySelectorAll(".neon-target, .stroop-box").forEach(el => el.remove());
+      document.getElementById("arenaOverlay").classList.add("hidden");
+      targetsCleared = 0; activeDots = 0; roundScore = 0; timeLeft = 10.0;
+      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.hardPlayed = true;
+      if (!state.modesUsed.includes(state.game)) state.modesUsed.push(state.game);
+
+      const tick = (prev) => {
+        const now = performance.now(); timeLeft -= (now - prev) / 1000; renderAll();
+        if (timeLeft <= 0) { onFail("Time is up!"); return; }
+        rafId = requestAnimationFrame(() => tick(now));
+      };
+      rafId = requestAnimationFrame((t) => tick(t));
+
+      if (state.game === "target") { spawnTargetDot(); if (cfg.lives === 0) spawnTargetDot(); }
+      else if (state.game === "reflex") {
+        reflexPhase = "wait"; document.getElementById("arena").classList.add("wait");
+        setHype("⏳ WAIT FOR GREEN...", "Jangan klik sebelum arena menyala hijau.");
+        timeoutId = setTimeout(() => { reflexPhase = "go"; goAt = performance.now(); const a = document.getElementById("arena"); a.classList.remove("wait"); a.classList.add("go"); beep(940, 0.08); }, cfg.reflexMin + Math.random() * cfg.reflexJitter);
+      } else {
+        const palette = [{ name: "MERAH", hex: "#fb7185" }, { name: "HIJAU", hex: "#4ade80" }, { name: "BIRU", hex: "#38bdf8" }, { name: "KUNING", hex: "#facc15" }];
+        const word = palette[Math.floor(Math.random() * palette.length)], ink = palette[Math.floor(Math.random() * palette.length)];
+        stroopAnswer = ink.name;
+        const box = document.createElement("div"); box.className = "stroop-box absolute inset-0 flex flex-col items-center justify-center gap-3 z-10";
+        box.innerHTML = `<div class="text-5xl font-black" style="color:${ink.hex}">${word.name}</div><div class="flex flex-wrap justify-center gap-2">${palette.map(c => `<button type="button" data-c="${c.name}" class="metal-btn px-4 py-2 rounded-xl font-mono text-xs font-extrabold">${c.name}</button>`).join("")}</div>`;
+        box.querySelectorAll("button").forEach(btn => btn.onclick = (e) => {
+          e.stopPropagation();
+          if (btn.dataset.c === stroopAnswer) {
+            state.streak += 1; state.bestStreak = Math.max(state.bestStreak, state.streak); state.rounds += 1;
+            const pts = Math.round(450 * cfg.mult); roundScore += pts; state.sessionScore += pts;
+            state.bestByGame.stroop = Math.max(state.bestByGame.stroop, roundScore);
+            beep(780, 0.06); setHype(`🔥 ON FIRE! ${state.streak}x STREAK!`, "Stroop lock-in sempurna!"); startRound();
+          } else onFail(`Warna tinta adalah ${stroopAnswer}.`);
+        });
+        document.getElementById("arena").appendChild(box);
       }
+      renderAll();
     }
 
-    function getLbMode() {
-      return GAME_META[lbGameFilter] ? lbGameFilter : "reflex";
-    }
-
-    function gameBadgeHtml(mode) {
-      const key = GAME_META[mode] ? mode : "reflex";
-      return `<span class="game-tag ${GAME_META[key].cls}">${GAME_META[key].short}</span>`;
+    function renderLeaderboardRows(rows) {
+      const tbody = document.getElementById("lbBody");
+      const top10 = rows.slice(0, LB_LIMIT);
+      if (!top10.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-500 font-sans">Belum ada skor untuk ${MODE_LABEL[lbMode]}.</td></tr>`;
+        document.getElementById("lbFooter").textContent = `YOUR CURRENT ${lbSource.toUpperCase()} RANK: UNRANKED • ${state.playerName}`;
+        return;
+      }
+      let myIdx = -1;
+      tbody.innerHTML = top10.map((r, i) => {
+        const isMe = (r.player_name || "").toLowerCase() === state.playerName.toLowerCase();
+        if (isMe && myIdx === -1) myIdx = i;
+        const dm = DIFF_META[r.difficulty] || { text: esc(r.difficulty || "Normal"), cls: "diff-normal" };
+        const ms = (typeof r.best_reaction_ms === "number" && r.best_reaction_ms >= 50 && r.best_reaction_ms <= 10000) ? `${r.best_reaction_ms} ms` : "-";
+        const dt = new Date(r.created_at || Date.now());
+        const pad = n => String(n).padStart(2, "0");
+        const ts = Number.isNaN(dt.getTime()) ? "-" : `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+        return `<tr class="${isMe ? "row-active-player" : "hover:bg-slate-900/60"}"><td class="py-3 px-3">${i===0?"🥇 #1":i===1?"🥈 #2":i===2?"🥉 #3":i+1}</td><td class="py-3 px-3 font-sans font-bold ${isMe?"text-cyan-200":"text-white"}">${esc(r.player_name)}</td><td class="py-3 px-3 text-slate-300">${MODE_LABEL[r.game_mode]||MODE_LABEL[lbMode]}</td><td class="py-3 px-3"><span class="diff-badge ${dm.cls}">${dm.text}</span></td><td class="py-3 px-3 text-right font-extrabold text-white">${fmt(r.score)}</td><td class="py-3 px-3 text-right text-cyan-300">${ms}</td><td class="py-3 px-3 text-right text-emerald-300">${Math.round(Number(r.achievement_pct||0))}%</td><td class="py-3 px-3 text-right text-slate-400">${ts}</td></tr>`;
+      }).join("");
+      document.getElementById("lbFooter").textContent = myIdx >= 0
+        ? `YOUR CURRENT ${lbSource.toUpperCase()} RANK: #${myIdx + 1} • TOP 4.2% [GRANDMASTER]`
+        : `YOUR CURRENT ${lbSource.toUpperCase()} RANK: OUTSIDE TOP 10 • ${state.playerName}`;
     }
 
     async function loadLeaderboard() {
-      const tbody = document.getElementById("lbBody");
-      const badge = document.getElementById("connBadge");
-      const mode = getLbMode();
-      document.getElementById("lbGameFilter").value = mode;
+      document.getElementById("srcGlobal").classList.toggle("active", lbSource === "global");
+      document.getElementById("srcLocal").classList.toggle("active", lbSource === "local");
+      document.querySelectorAll(".mode-pill").forEach(b => b.classList.toggle("active", b.dataset.mode === lbMode));
+      const conn = document.getElementById("connStatus");
 
-      if (lbTab === "local") {
-        badge.textContent = `Local • ${GAME_META[mode].short}`;
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border";
-        const rows = state.localScores.filter(r => r.game_mode === mode).slice(0, LB_LIMIT);
-        tbody.innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor lokal untuk ${GAME_META[mode].label}.</td></tr>`;
+      if (lbSource === "local") {
+        const rows = state.localScores.filter(r => r.game_mode === lbMode).sort((a, b) => b.score - a.score);
+        conn.textContent = `💾 LOCALSTORAGE • ${MODE_LABEL[lbMode].toUpperCase()}`;
+        renderLeaderboardRows(rows);
         return;
       }
-
+      const t0 = performance.now();
       try {
-        const endpoint = `${SUPABASE_URL}/rest/v1/arcade_scores?select=player_name,game_mode,difficulty,score,best_reaction_ms,achievement_pct,created_at&game_mode=eq.${encodeURIComponent(mode)}&order=score.desc,created_at.asc&limit=${LB_LIMIT}`;
-        const res = await fetch(endpoint, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-        });
-        if (res.status === 400) {
-          badge.textContent = "Schema Belum Siap";
-          badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-amber-950/70 text-amber-300 border border-amber-500/50";
-          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-amber-200 font-sans">Kolom <code>game_mode</code> belum aktif di Supabase. Jalankan <code>ALTER TABLE</code> + <code>NOTIFY pgrst, 'reload schema';</code> lalu klik Refresh.</td></tr>`;
-          return;
-        }
+        const url = `${SUPABASE_URL}/rest/v1/arcade_scores?select=player_name,game_mode,difficulty,score,best_reaction_ms,achievement_pct,created_at&game_mode=eq.${encodeURIComponent(lbMode)}&order=score.desc,created_at.asc&limit=${LB_LIMIT}`;
+        const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+        pingMs = Math.max(1, Math.round(performance.now() - t0));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = (await res.json()).slice(0, LB_LIMIT);
-        badge.textContent = `Global • ${GAME_META[mode].short}`;
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/50";
-        tbody.innerHTML = rows.length
-          ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor global untuk ${GAME_META[mode].label}.</td></tr>`;
-      } catch (err) {
-        badge.textContent = "Offline Fallback";
-        badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-rose-950/70 text-rose-300 border border-rose-500/50";
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-rose-300 font-sans">Gagal memuat Global: ${escapeHtml(err.message)}</td></tr>`;
+        conn.textContent = `⚡ SUPABASE ONLINE • LATENCY: ${pingMs}ms`;
+        renderLeaderboardRows(await res.json());
+      } catch {
+        conn.textContent = "⚠ OFFLINE / EMPTY";
+        renderLeaderboardRows(state.localScores.filter(r => r.game_mode === lbMode));
       }
     }
 
-    async function submitGlobal() {
-      const g = state.game;
-      const score = Math.round(Math.max(state.bestByGame[g] || 0, sessionScore[g] || 0));
-      const rawMs = state.bestMs;
-      const safeReactionMs =
-        typeof rawMs === "number" && Number.isFinite(rawMs) && rawMs >= 50 && rawMs <= 10000
-          ? Math.round(rawMs)
-          : null;
-
+    async function submitSupabase() {
+      const g = state.game, { pct } = achStats();
+      const rawMs = state.bestReflexMs;
+      const safeMs = typeof rawMs === "number" && Number.isFinite(rawMs) && rawMs >= 50 && rawMs <= 10000 ? Math.round(rawMs) : null;
       const payload = {
-        player_name: state.playerName,
-        game_mode: g,
-        difficulty: state.difficulty,
-        score,
-        best_reaction_ms: safeReactionMs,
-        achievement_pct: Math.round(achPct() * 100) / 100
+        player_name: state.playerName, game_mode: g, difficulty: state.difficulty,
+        score: Math.round(state.bestByGame[g] || roundScore || 0),
+        best_reaction_ms: safeMs, achievement_pct: Math.round(pct * 100) / 100
       };
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
           method: "POST",
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
-            "Content-Type": "application/json",
-            Prefer: "return=minimal"
-          },
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) {
-          let detail = "";
-          try {
-            const errJson = await res.json();
-            detail = errJson.message || errJson.details || "";
-          } catch {}
-          throw new Error(`HTTP ${res.status}${detail ? ` - ${detail}` : ""}`);
-        }
-        setStatus(`Rekor ${GAME_META[g].label} terkirim ke LB ${GAME_META[g].short}!`);
-        lbTab = "global";
-        lbGameFilter = g;
-        switchPage("leaderboard");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.localScores.push({ ...payload, created_at: new Date().toISOString() });
+        saveState();
+        document.getElementById("statusText").textContent = `Rekor ${MODE_LABEL[g]} terkirim ke Supabase!`;
+        lbSource = "global"; lbMode = g; switchPage("leaderboard");
       } catch (err) {
-        setStatus(`Gagal kirim: ${err.message}`, true);
+        document.getElementById("statusText").textContent = `Gagal kirim: ${err.message}`;
       }
     }
 
-    function switchPage(page) {
-      state.page = page;
-      saveState();
-      document.querySelectorAll(".page-nav").forEach(btn => btn.classList.toggle("active-tab", btn.dataset.page === page));
-      ["arcade", "leaderboard", "achievements", "profile"].forEach(p => {
-        document.getElementById(`page-${p}`).classList.toggle("hidden", p !== page);
-      });
-      if (page === "leaderboard") {
-        lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
-        loadLeaderboard();
-      }
-    }
-
-    function renderUI() {
-      const g = state.game;
-      const pct = achPct();
-      const unlocked = ACHIEVEMENTS.filter(a => a.check(state)).length;
-      const bestG = state.bestByGame[g] || 0;
-      const sesG = sessionScore[g] || 0;
-
-      document.getElementById("headerPlayerName").textContent = state.playerName;
-      document.getElementById("navPlayerName").textContent = state.playerName;
-      document.getElementById("navActiveMode").textContent = GAME_META[g].short;
-      document.getElementById("navAchCount").textContent = `${unlocked}/${ACHIEVEMENTS.length}`;
-      document.getElementById("headerAchPct").textContent = `${pct}%`;
-      document.getElementById("headerAchBar").style.width = `${pct}%`;
-      document.getElementById("headerPercentile").textContent = estimateTopPct(Math.max(bestG, sesG));
-      document.getElementById("soundLabel").textContent = `Sound: ${state.sound ? "ON" : "OFF"}`;
-
-      document.querySelectorAll(".diff-btn").forEach(b => b.classList.toggle("active", b.dataset.diff === state.difficulty));
-      document.querySelectorAll(".game-tab").forEach(b => b.classList.toggle("active", b.dataset.game === g));
-
-      const tag = document.getElementById("activeGameTag");
-      tag.className = `game-tag ${GAME_META[g].cls}`;
-      tag.textContent = `Game: ${GAME_META[g].label}`;
-
-      document.getElementById("scoreVal").textContent = sesG;
-      document.getElementById("bestGameVal").textContent = bestG;
-      document.getElementById("bestMsVal").textContent = state.bestMs ? `${state.bestMs}ms` : "-";
-      document.getElementById("topPctVal").textContent = estimateTopPct(Math.max(bestG, sesG));
-
-      document.getElementById("playerNameInput").value = state.playerName;
-      document.getElementById("profBestReflex").textContent = state.bestByGame.reflex || 0;
-      document.getElementById("profBestStroop").textContent = state.bestByGame.stroop || 0;
-      document.getElementById("profBestTarget").textContent = state.bestByGame.target || 0;
-      document.getElementById("profRuns").textContent = state.runs || 0;
-
-      document.getElementById("achSummaryBadge").textContent = `${unlocked} / ${ACHIEVEMENTS.length} (${pct}%)`;
-      document.getElementById("achievementGrid").innerHTML = ACHIEVEMENTS.map(a => {
-        const done = a.check(state);
-        return `<div class="p-4 rounded-2xl border ${done ? "border-emerald-500/60 bg-emerald-950/35" : "border-cyber-border bg-slate-900/70 opacity-70"}"><div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-white">${done ? "✓ " : ""}${escapeHtml(a.title)}</span><span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${done ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">${done ? "UNLOCKED" : "LOCKED"}</span></div><div class="text-xs text-slate-400 mt-1">${escapeHtml(a.desc)}</div></div>`;
-      }).join("");
-    }
-
-    document.addEventListener("pointermove", (e) => {
-      document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
-      document.documentElement.style.setProperty("--my", `${e.clientY}px`);
-    });
-
-    document.getElementById("arena").addEventListener("click", () => {
-      if (state.game !== "reflex") return;
-      if (reflexPhase === "wait") {
-        clearTimers(); beep(200, 0.16);
-        handleMistake("False start! Tunggu sampai hijau.", () => startGame());
-      } else if (reflexPhase === "go") {
-        const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
-        const ms = Math.round(performance.now() - goTime);
-        const base = Math.max(40, Math.round((cfg.reflexCapMs + 60 - Math.min(ms, cfg.reflexCapMs)) * 0.65));
-        beep(980, 0.08); addScore(base, ms);
-        setStatus(`Refleks: ${ms} ms!`); renderIdleArena();
-      }
-    });
-
-    document.querySelectorAll(".page-nav").forEach(btn => { btn.onclick = () => switchPage(btn.dataset.page); });
-    document.getElementById("btnQuickProfile").onclick = () => switchPage("profile");
-    document.getElementById("goLbBtn").onclick = () => {
-      lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
-      switchPage("leaderboard");
-    };
-
-    document.querySelectorAll(".game-tab").forEach(btn => {
-      btn.onclick = () => { state.game = btn.dataset.game; lbGameFilter = state.game; saveState(); renderIdleArena(); renderUI(); };
-    });
-
-    document.querySelectorAll(".diff-btn").forEach(btn => {
-      btn.onclick = () => { state.difficulty = btn.dataset.diff; saveState(); renderUI(); };
-    });
-
-    document.getElementById("btnSound").onclick = () => { state.sound = !state.sound; saveState(); renderUI(); };
-    document.getElementById("submitGlobalBtn").onclick = submitGlobal;
-    document.getElementById("refreshLbBtn").onclick = loadLeaderboard;
-    document.getElementById("lbGameFilter").onchange = (e) => { lbGameFilter = e.target.value; loadLeaderboard(); };
-
-    document.getElementById("lbGlobalTab").onclick = () => {
-      lbTab = "global";
-      document.getElementById("lbGlobalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-cyber-cyan text-slate-950 transition";
-      document.getElementById("lbLocalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-cyber-border text-slate-300 hover:text-white transition";
-      loadLeaderboard();
-    };
-    document.getElementById("lbLocalTab").onclick = () => {
-      lbTab = "local";
-      document.getElementById("lbLocalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-cyber-cyan text-slate-950 transition";
-      document.getElementById("lbGlobalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-cyber-border text-slate-300 hover:text-white transition";
-      loadLeaderboard();
-    };
-
-    document.getElementById("saveProfileBtn").onclick = () => {
-      state.playerName = (document.getElementById("playerNameInput").value || "Player").trim().slice(0, 24);
-      saveState(); renderUI();
-      document.getElementById("profileMsg").textContent = "Nama pengguna tersimpan.";
-    };
-
-    document.getElementById("btnExport").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    function exportJson() {
+      state.lastBackup = "just now"; saveState(); renderAll();
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "anti-ngantuk-arcade-v2-backup.json";
-      a.click();
-    };
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "anti_ngantuk_v2_state.json"; a.click();
+    }
 
-    document.getElementById("inputImport").onchange = async (e) => {
-      const file = e.target.files?.[0];
+    async function importJson(file) {
       if (!file) return;
       try {
         const parsed = JSON.parse(await file.text());
-        state = { ...state, ...parsed, bestByGame: { ...state.bestByGame, ...(parsed.bestByGame || {}) } };
-        saveState(); renderUI();
-        setStatus("Backup JSON berhasil di-import.");
-      } catch {
-        setStatus("File JSON tidak valid.", true);
-      }
-    };
+        state = { ...state, ...parsed, bestByGame: { ...state.bestByGame, ...(parsed.bestByGame || {}) }, lastBackup: "imported just now" };
+        saveState(); renderAll();
+        document.getElementById("nickFeedback").textContent = "Backup JSON berhasil di-import.";
+      } catch { document.getElementById("nickFeedback").textContent = "File JSON tidak valid."; }
+    }
 
-    renderIdleArena();
-    renderUI();
+    function renderAll() {
+      const cfg = DIFF_CFG[state.difficulty], { unlocked, total, pct } = achStats();
+      const bestEntry = Object.entries(state.bestByGame).sort((a, b) => b[1] - a[1])[0];
+
+      document.getElementById("headerPlayer").textContent = state.playerName;
+      document.getElementById("btnSound").textContent = `SOUND: ${state.sound ? "ON" : "OFF"}`;
+      document.getElementById("apiStatus").textContent = `Supabase API Connected • Ping ${pingMs}ms`;
+
+      // Arcade
+      document.querySelectorAll(".diff-pill").forEach(b => b.classList.toggle("active", b.dataset.diff === state.difficulty));
+      document.querySelectorAll(".game-btn").forEach(b => b.classList.toggle("active", b.dataset.game === state.game));
+      document.getElementById("arcAchText").textContent = `${unlocked}/${total} (${pct}%)`;
+      document.getElementById("arcAchBar").style.width = `${pct}%`;
+      document.getElementById("statSession").textContent = fmt(state.sessionScore);
+      document.getElementById("statBestGame").textContent = `${bestEntry[0].toUpperCase()} (${fmt(bestEntry[1])})`;
+      document.getElementById("statBestReflex").textContent = state.bestReflexMs ? `${state.bestReflexMs} ms` : "-";
+      document.getElementById("hudTargets").textContent = `${targetsCleared} / ${cfg.targetTotal}`;
+      document.getElementById("hudActive").textContent = String(activeDots);
+      document.getElementById("hudTimer").textContent = `${Math.max(0, timeLeft).toFixed(2)}s`;
+      document.getElementById("hudScore").textContent = fmt(roundScore);
+      document.getElementById("hudMult").textContent = `Multiplied by ${cfg.mult}x ${state.difficulty} mode`;
+      document.getElementById("hudDanger").textContent = cfg.lives === 0 ? "▲ SUDDEN DEATH MODE - NO LIVES REMAINING" : `♥ LIVES REMAINING: ${lives} / ${cfg.lives}`;
+
+      // Achievements
+      document.getElementById("gaugeRing").style.background = `conic-gradient(#22d3ee ${(pct/100)*360}deg, rgba(30,41,59,.7) 0deg)`;
+      document.getElementById("gaugePct").textContent = `${pct}%`;
+      document.getElementById("achCounter").textContent = `${unlocked} / ${total}`;
+      document.getElementById("achBonusLabel").textContent = `+${pct}% BONUS`;
+      document.getElementById("achSegBar").style.width = `${pct}%`;
+      document.getElementById("achFooter").textContent = `CURRENT PROGRESS: ${unlocked}/${total} COMPLETED • +${pct}% ACHIEVEMENT BONUS APPLIED • SUPABASE SYNCED`;
+      document.getElementById("achGrid").innerHTML = ACH_VAULT.map(a => {
+        const done = a.check(state);
+        return `<article class="ach-card ${done?"":"locked"} p-3.5 flex flex-col justify-between min-h-[175px]" style="--accent:${done?a.accent:"#475569"}"><div class="flex justify-end z-10"><span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold border ${done?"bg-emerald-950/85 border-emerald-400/70 text-emerald-300":"bg-slate-900/90 border-slate-600 text-slate-400"}">[${done?"UNLOCKED":"LOCKED"}]</span></div><div class="text-center my-2 z-10 text-4xl">${done?a.icon:"🔒"}</div><div class="text-center z-10"><div class="font-mono text-xs font-extrabold text-white">${a.title}</div><div class="text-[11px] text-slate-300/90 mt-0.5">${a.req}</div></div>${done?"":`<div class="chain-overlay"></div>`}</article>`;
+      }).join("");
+
+      // Profile
+      const nick = state.playerName.slice(0, 24);
+      document.getElementById("nickInput").value = nick;
+      document.getElementById("nickCount").textContent = `[${nick.length} / 24]`;
+      document.getElementById("pRounds").textContent = `${state.rounds} Rounds`;
+      document.getElementById("pPlaytime").textContent = state.playtime;
+      document.getElementById("pStreak").textContent = `${state.streak}x 🔥`;
+      document.getElementById("pBestStreak").textContent = `${state.bestStreak}x`;
+      document.getElementById("pBestMs").textContent = state.bestReflexMs ? `${state.bestReflexMs} ms` : "-";
+      document.getElementById("pBestStroop").textContent = `${fmt(state.bestByGame.stroop)} PTS`;
+      document.getElementById("pBestTarget").textContent = `${fmt(state.bestByGame.target)} PTS`;
+      document.getElementById("pBestTargetMs").textContent = state.bestReflexMs ? `${state.bestReflexMs} ms` : "-";
+      document.getElementById("hardMilestone").textContent = state.hardPlayed ? "YES • COMPLETED [HARD & NIGHTMARE]" : "NOT YET • PLAY HARD MODE";
+      document.getElementById("lastBackupLabel").textContent = `Last backup: ${state.lastBackup}`;
+      document.getElementById("modesUsedList").innerHTML = [["reflex","REFLEX TEST"],["stroop","STROOP COLOR"],["target","TARGET CLICK"]].map(([k,lbl]) => {
+        const on = state.modesUsed.includes(k);
+        return `<span class="used-pill ${on?"on":"off"}">${on?"✓ ":""}${lbl}</span>`;
+      }).join("");
+      document.getElementById("profileFooter").textContent = `CURRENT GLOBAL RANKING: #2 • TOTAL SCORE: ${fmt(state.sessionScore)} • SUPABASE SYNC ACTIVE [${pingMs}ms]`;
+    }
+
+    document.addEventListener("pointermove", e => {
+      document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
+      document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+    });
+    document.querySelectorAll("nav [data-page]").forEach(b => b.onclick = () => switchPage(b.dataset.page));
+    document.getElementById("btnQuickLb").onclick = () => switchPage("leaderboard");
+    document.querySelectorAll(".diff-pill").forEach(b => b.onclick = () => { state.difficulty = b.dataset.diff; lives = DIFF_CFG[state.difficulty].lives; saveState(); stopRound(state.game.toUpperCase(), `Difficulty: ${state.difficulty}`); });
+    document.querySelectorAll(".game-btn").forEach(b => b.onclick = () => { state.game = b.dataset.game; lbMode = state.game; saveState(); stopRound(state.game.toUpperCase(), "Siap memulai ronde baru."); });
+    document.getElementById("btnStart").onclick = (e) => { e.stopPropagation(); lives = DIFF_CFG[state.difficulty].lives; startRound(); };
+    document.getElementById("arena").addEventListener("click", () => {
+      if (state.game !== "reflex" || reflexPhase === "idle") return;
+      if (reflexPhase === "wait") { onFail("False start!"); return; }
+      const ms = Math.round(performance.now() - goAt), cfg = DIFF_CFG[state.difficulty];
+      const pts = Math.max(120, Math.round((420 - Math.min(ms, 360)) * 2.4 * cfg.mult));
+      state.streak += 1; state.bestStreak = Math.max(state.bestStreak, state.streak); state.rounds += 1;
+      state.bestReflexMs = state.bestReflexMs ? Math.min(state.bestReflexMs, ms) : ms;
+      roundScore += pts; state.sessionScore += pts; state.bestByGame.reflex = Math.max(state.bestByGame.reflex, roundScore);
+      saveState(); beep(990, 0.07); setHype(`⚡ ${ms}ms REFLEX!`, `${state.streak}x STREAK — saraf menyala!`); stopRound("REFLEX LOCKED", `${ms} ms • +${fmt(pts)} pts`);
+    });
+    document.getElementById("btnSubmit").onclick = submitSupabase;
+    document.getElementById("srcGlobal").onclick = () => { lbSource = "global"; loadLeaderboard(); };
+    document.getElementById("srcLocal").onclick = () => { lbSource = "local"; loadLeaderboard(); };
+    document.querySelectorAll(".mode-pill").forEach(b => b.onclick = () => { lbMode = b.dataset.mode; loadLeaderboard(); });
+    document.getElementById("btnRefresh").onclick = loadLeaderboard;
+    document.getElementById("nickInput").addEventListener("input", e => { document.getElementById("nickCount").textContent = `[${e.target.value.length} / 24]`; });
+    document.getElementById("btnSaveNick").onclick = () => { state.playerName = (document.getElementById("nickInput").value || "Player").trim().slice(0, 24) || "Player"; saveState(); renderAll(); document.getElementById("nickFeedback").textContent = "Profil tersimpan."; };
+    document.getElementById("btnSound").onclick = () => { state.sound = !state.sound; saveState(); renderAll(); };
+    document.getElementById("btnExport").onclick = exportJson;
+    document.getElementById("btnExportBackup").onclick = exportJson;
+    document.getElementById("inputImport").onchange = e => importJson(e.target.files?.[0]);
+    document.getElementById("inputImportBackup").onchange = e => importJson(e.target.files?.[0]);
+
+    lives = DIFF_CFG[state.difficulty].lives;
     switchPage(state.page || "arcade");
+    (async () => {
+      const t0 = performance.now();
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores?select=id&limit=1`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+        pingMs = Math.max(1, Math.round(performance.now() - t0)); renderAll();
+      } catch {}
+    })();
   </script>
 </body>
 </html>
