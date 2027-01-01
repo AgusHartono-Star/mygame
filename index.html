@@ -550,16 +550,17 @@
     }
 
     function setStatus(text, isErr = false) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = text;
-      el.className = `text-xs sm:text-sm font-semibold ${isErr ? "text-rose-400" : "text-cyber-yellow"}`;
-    }
+  const el = document.getElementById("statusMsg");
+  el.textContent = text;
+  el.className = `text-xs sm:text-sm font-semibold ${isErr ? "text-rose-400" : "text-cyber-yellow"}`;
+}
 
-    function triggerHype({ game, score = 0, reactionMs = null, outcome = "win" }) {
+function triggerHype({ game, score = 0, reactionMs = null, outcome = "win" }) {
   const banner = document.getElementById("hypeBanner");
   const badge = document.getElementById("hypeBadge");
   const text = document.getElementById("hypeText");
   const streakEl = document.getElementById("hypeStreak");
+  if (!banner || !badge || !text || !streakEl) return;
 
   let tier = "sleepy";
   let label = "MASIH NGANTUK";
@@ -601,65 +602,65 @@
   streakEl.textContent = `Streak: ${streak}`;
 }
 
-    function clearTimers() {
-      clearTimeout(timerId); timerId = null; stroopActive = false; reflexPhase = "idle";
-      const arena = document.getElementById("arena");
-      arena.classList.remove("arena-idle-reflex", "arena-idle-stroop", "arena-idle-target", "arena-wait", "arena-go");
-      arena.querySelectorAll(".target-dot").forEach(n => n.remove());
-    }
+function clearTimers() {
+  clearTimeout(timerId); timerId = null; stroopActive = false; reflexPhase = "idle";
+  const arena = document.getElementById("arena");
+  arena.classList.remove("arena-idle-reflex", "arena-idle-stroop", "arena-idle-target", "arena-wait", "arena-go");
+  arena.querySelectorAll(".target-dot").forEach(n => n.remove());
+}
 
-    function addScore(basePts, reactionMs = null) {
-      const g = state.game;
-      const pts = Math.max(10, Math.round(basePts * (DIFF_MULT[state.difficulty] || 1)));
-      sessionScore[g] += pts;
-      streak += 1;
-      state.runs += 1;
-      if (streak > state.bestStreak) state.bestStreak = streak;
-      if (g === "reflex" && reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) {
-        state.bestMs = reactionMs;
-      }
-      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.playedHard = true;
-      if (!state.modesUsed.includes(g)) state.modesUsed.push(g);
-      if (sessionScore[g] > state.maxScore) state.maxScore = sessionScore[g];
-      if (sessionScore[g] > (state.bestByGame[g] || 0)) state.bestByGame[g] = sessionScore[g];
+function addScore(basePts, reactionMs = null) {
+  const g = state.game;
+  const pts = Math.max(10, Math.round(basePts * (DIFF_MULT[state.difficulty] || 1)));
+  sessionScore[g] += pts;
+  streak += 1;
+  state.runs += 1;
+  if (streak > state.bestStreak) state.bestStreak = streak;
+  if (g === "reflex" && reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) {
+    state.bestMs = reactionMs;
+  }
+  if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.playedHard = true;
+  if (!state.modesUsed.includes(g)) state.modesUsed.push(g);
+  if (sessionScore[g] > state.maxScore) state.maxScore = sessionScore[g];
+  if (sessionScore[g] > (state.bestByGame[g] || 0)) state.bestByGame[g] = sessionScore[g];
 
-      state.localScores.push({
-        player_name: state.playerName,
-        game_mode: g,
-        difficulty: state.difficulty,
-        score: sessionScore[g],
-        best_reaction_ms: state.bestMs,
-        achievement_pct: achPct(),
-        created_at: new Date().toISOString()
-      });
-      state.localScores.sort((a, b) => b.score - a.score);
-      state.localScores = state.localScores.slice(0, 30);
-      saveState();
-      renderUI();
-    }
+  state.localScores.push({
+    player_name: state.playerName,
+    game_mode: g,
+    difficulty: state.difficulty,
+    score: sessionScore[g],
+    best_reaction_ms: state.bestMs,
+    achievement_pct: achPct(),
+    created_at: new Date().toISOString()
+  });
+  state.localScores.sort((a, b) => b.score - a.score);
+  state.localScores = state.localScores.slice(0, 30);
+  saveState();
+  renderUI();
+  triggerHype({ game: g, score: sessionScore[g], reactionMs, outcome: "win" });
+}
 
-    function renderIdleArena() {
-      clearTimers();
-      const arena = document.getElementById("arena");
-      const mapCls = { reflex: "arena-idle-reflex", stroop: "arena-idle-stroop", target: "arena-idle-target" };
-      const mapDesc = {
-        reflex: "Fase idle merah-rose neon. Klik Mulai lalu tunggu sampai arena berubah hijau.",
-        stroop: "Cocokkan warna tinta teks (bukan tulisannya) sebelum waktu habis.",
-        target: "Klik seluruh lingkaran target neon secepat mungkin."
-      };
-      arena.classList.add(mapCls[state.game]);
-      arena.innerHTML = `
-        <div class="flex flex-col items-center justify-center gap-3">
-          <h3 class="text-2xl sm:text-4xl font-extrabold text-white">${GAME_META[state.game].label}</h3>
-          <p class="text-sm text-slate-300 max-w-md">${mapDesc[state.game]}</p>
-          <button id="startBtn" type="button" class="mt-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-purple text-white font-extrabold shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
-            Mulai
-          </button>
-        </div>
-      `;
-      document.getElementById("startBtn").onclick = (e) => { e.stopPropagation(); startGame(); };
-    }
-
+function renderIdleArena() {
+  clearTimers();
+  const arena = document.getElementById("arena");
+  const mapCls = { reflex: "arena-idle-reflex", stroop: "arena-idle-stroop", target: "arena-idle-target" };
+  const mapDesc = {
+    reflex: "Fase idle merah-rose neon. Klik Mulai lalu tunggu sampai arena berubah hijau.",
+    stroop: "Cocokkan warna tinta teks (bukan tulisannya) sebelum waktu habis.",
+    target: "Klik seluruh lingkaran target neon secepat mungkin."
+  };
+  arena.classList.add(mapCls[state.game]);
+  arena.innerHTML = `
+    <div class="flex flex-col items-center justify-center gap-3">
+      <h3 class="text-2xl sm:text-4xl font-extrabold text-white">${GAME_META[state.game].label}</h3>
+      <p class="text-sm text-slate-300 max-w-md">${mapDesc[state.game]}</p>
+      <button id="startBtn" type="button" class="mt-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-purple text-white font-extrabold shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
+        Mulai
+      </button>
+    </div>
+  `;
+  document.getElementById("startBtn").onclick = (e) => { e.stopPropagation(); startGame(); };
+}
     function startGame() {
       clearTimers();
       const arena = document.getElementById("arena");
