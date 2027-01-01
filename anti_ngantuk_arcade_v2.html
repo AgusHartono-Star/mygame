@@ -1,4 +1,6 @@
-
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Anti-Ngantuk Arcade v2</title>
@@ -242,7 +244,7 @@
       </div>
     </section>
 
-    <!-- NAVIGASI MULTI-PAGE (DESIGN AWAL) -->
+    <!-- NAVIGASI MULTI-PAGE -->
     <nav aria-label="Halaman Utama" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
       <button data-page="arcade" type="button" class="page-nav neon-card active-tab text-left p-3.5 rounded-2xl bg-cyber-card border border-cyber-border">
         <div class="flex items-center gap-2">
@@ -261,8 +263,8 @@
           <h2 class="font-bold text-xs sm:text-sm text-white truncate">Leaderboard</h2>
         </div>
         <div class="mt-1 flex items-center justify-between text-[11px]">
-          <span class="text-slate-500">Runs</span>
-          <span id="navRunsCount" class="font-mono font-bold text-purple-300">0</span>
+          <span class="text-slate-500">Limit</span>
+          <span class="font-mono font-bold text-purple-300">Top 10</span>
         </div>
       </button>
 
@@ -326,7 +328,7 @@
       </div>
 
       <div id="arena" class="relative w-full min-h-[320px] sm:min-h-[350px] rounded-3xl border-2 arena-idle-reflex flex flex-col items-center justify-center p-6 text-center overflow-hidden cursor-pointer transition-all duration-150">
-        <div id="arenaContent" class="flex flex-col items-center justify-center gap-3">
+        <div class="flex flex-col items-center justify-center gap-3">
           <h3 id="arenaTitle" class="text-2xl sm:text-4xl font-extrabold text-white">Tes Refleks</h3>
           <p id="arenaDesc" class="text-sm text-slate-300 max-w-md">Fase idle merah-rose neon. Klik Mulai lalu tunggu sampai arena berubah hijau.</p>
           <button id="startBtn" type="button" class="mt-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-purple text-white font-extrabold shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
@@ -335,20 +337,29 @@
         </div>
       </div>
 
+      <!-- HYPE / ROAST BANNER -->
+      <div id="hypeBanner" class="rounded-2xl border border-cyber-border bg-slate-900/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2 transition">
+        <div class="flex items-center gap-2.5">
+          <span id="hypeBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-extrabold uppercase bg-slate-800 text-cyber-cyan">IDLE</span>
+          <span id="hypeText" class="text-xs sm:text-sm font-bold text-slate-200">Belum ada ronde beres. Buktikan kalau kamu nggak lagi ngantuk.</span>
+        </div>
+        <span id="hypeStreak" class="font-mono text-xs font-bold text-cyber-yellow">Streak: 0</span>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <button id="submitGlobalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyber-pink to-cyber-purple text-white text-xs sm:text-sm font-extrabold hover:brightness-110 transition">
             Kirim Rekor Game Ini ke Global
           </button>
           <button id="goLbBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-900 border border-cyber-border hover:border-cyber-cyan text-xs sm:text-sm font-bold transition">
-            Buka Leaderboard
+            Buka Leaderboard Game Ini
           </button>
         </div>
         <div id="statusMsg" class="text-xs sm:text-sm font-semibold text-cyber-yellow"></div>
       </div>
     </section>
 
-    <!-- PAGE 2: LEADERBOARD -->
+    <!-- PAGE 2: LEADERBOARD (TERPISAH PER GAME, TOP 10) -->
     <section id="page-leaderboard" class="page-panel hidden bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -359,10 +370,9 @@
             Local Best
           </button>
           <select id="lbGameFilter" class="px-3 py-2 rounded-xl bg-slate-900 border border-cyber-border text-xs font-bold text-slate-200">
-            <option value="ALL">Semua Game</option>
-            <option value="reflex">Tes Refleks</option>
-            <option value="stroop">Tebak Warna</option>
-            <option value="target">Klik Target</option>
+            <option value="reflex">LB Tes Refleks</option>
+            <option value="stroop">LB Tebak Warna</option>
+            <option value="target">LB Klik Target</option>
           </select>
         </div>
         <div class="flex items-center gap-2">
@@ -448,13 +458,94 @@
     const SUPABASE_URL = "https://thagsgdmwiszhuykjjmt.supabase.co";
     const SUPABASE_KEY = "sb_publishable_yrG9lliLiT6CFpVt9cpFgQ_WlF_vIwl";
     const STORAGE_KEY = "anti_ngantuk_v2_state";
+    const LB_LIMIT = 10;
 
     const GAME_META = {
       reflex: { label: "Tes Refleks", short: "Refleks", cls: "" },
       stroop: { label: "Tebak Warna", short: "Stroop", cls: "stroop" },
       target: { label: "Klik Target", short: "Target", cls: "target" }
     };
+
     const DIFF_MULT = { Easy: 0.8, Normal: 1.0, Hard: 1.35, Nightmare: 1.75 };
+
+    const DIFF_CONFIG = {
+      Easy: {
+        reflexDelayMin: 1700,
+        reflexDelayJitter: 2200,
+        reflexCapMs: 480,
+        stroopMs: 3200,
+        targetCount: 8,
+        targetSize: 64,
+        targetLifetimeMs: null,
+        maxMistakes: 3
+      },
+      Normal: {
+        reflexDelayMin: 1400,
+        reflexDelayJitter: 2200,
+        reflexCapMs: 380,
+        stroopMs: 2400,
+        targetCount: 10,
+        targetSize: 56,
+        targetLifetimeMs: null,
+        maxMistakes: 3
+      },
+      Hard: {
+        reflexDelayMin: 1000,
+        reflexDelayJitter: 1700,
+        reflexCapMs: 300,
+        stroopMs: 1650,
+        targetCount: 12,
+        targetSize: 44,
+        targetLifetimeMs: 1400,
+        maxMistakes: 0
+      },
+      Nightmare: {
+        reflexDelayMin: 650,
+        reflexDelayJitter: 1250,
+        reflexCapMs: 240,
+        stroopMs: 1150,
+        targetCount: 14,
+        targetSize: 34,
+        targetLifetimeMs: 900,
+        maxMistakes: 0
+      }
+    };
+
+    const HYPE_TIERS = {
+      reflex: [
+        { maxMs: 240, tier: "god", label: "ULTRA INSTINCT", lines: [
+          "Respons di atas standar harianmu. Sinyal lagi bersih banget.",
+          "Tembus ritme puncak—pertahankan sebelum mulai lengah."
+        ]},
+        { maxMs: 330, tier: "fire", label: "ON FIRE", lines: [
+          "Lebih kencang dari ritme biasa. Mesin udah panas.",
+          "Fokusnya rapi, tinggal jaga konsistensi."
+        ]},
+        { maxMs: 430, tier: "warm", label: "MULAI JALAN", lines: [
+          "Masuk ritme normalmu. Aman buat pemanasan.",
+          "Stabil—belum perlu panik, tapi masih bisa ditarik lagi."
+        ]},
+        { maxMs: Infinity, tier: "sleepy", label: "MASIH NGANTUK", lines: [
+          "Ini baru kerasa beratnya. Coba cuci muka atau teguk kopi dulu.",
+          "Jauh di bawah tempo normalmu—kelopak mata udah minta rehat."
+        ]}
+      ],
+      score: [
+        { minScore: 700, minStreak: 5, tier: "fire", label: "ON FIRE", lines: [
+          "Streak dan poinnya lagi ngebut. Jangan kendur.",
+          "Ritme terjaga, lanjutkan tekanannya."
+        ]},
+        { minScore: 250, minStreak: 0, tier: "warm", label: "MULAI PANAS", lines: [
+          "Poinnya mulai kebentuk. Gas terus.",
+          "Lumayan buat modal ronde berikutnya."
+        ]},
+        { minScore: 0, minStreak: 0, tier: "sleepy", label: "MASIH NGANTUK", lines: [
+          "Baru sekadar pemanasan tipis.",
+          "Belum cukup buat ngusir kantuk—coba satu set lagi."
+        ]}
+      ]
+    };
+
     const ACHIEVEMENTS = [
       { id: "first_run", title: "Pemanasan", desc: "Selesaikan 1 ronde", check: s => s.runs >= 1 },
       { id: "fast_180", title: "Refleks Tajam", desc: "Refleks <= 180ms", check: s => s.bestMs && s.bestMs <= 180 },
@@ -499,8 +590,14 @@
 
     let state = loadState();
     let sessionScore = { reflex: 0, stroop: 0, target: 0 };
-    let streak = 0, timerId = null, reflexPhase = "idle", goTime = 0, stroopActive = false, stroopAnswer = "", targetLeft = 0;
-    let lbTab = "global", lbGameFilter = "ALL", audioCtx = null;
+    let streak = 0, mistakesLeft = 3, timerId = null, reflexPhase = "idle", goTime = 0, stroopActive = false, stroopAnswer = "", targetLeft = 0;
+    let lbTab = "global";
+    let lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
+    let audioCtx = null;
+
+    function pickLine(lines, seed = 0) {
+      return lines[Math.abs(seed) % lines.length];
+    }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -510,17 +607,73 @@
       return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function beep(freq = 660, dur = 0.08) {
+    function playTone(freq, { dur = 0.08, type = "sine", gainVal = 0.06, delay = 0, slideTo = null } = {}) {
       if (!state.sound) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+
+        const now = audioCtx.currentTime + delay;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.frequency.value = freq;
-        gain.gain.value = 0.06;
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + dur);
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
       } catch {}
+    }
+
+    function playSfx(name) {
+      if (!state.sound) return;
+      switch (name) {
+        case "click":
+          playTone(540, { dur: 0.045, type: "triangle", gainVal: 0.035 });
+          break;
+        case "start":
+          playTone(340, { dur: 0.14, type: "sawtooth", gainVal: 0.04, slideTo: 760 });
+          break;
+        case "go":
+          playTone(880, { dur: 0.09, type: "triangle", gainVal: 0.075 });
+          playTone(1320, { dur: 0.12, type: "sine", gainVal: 0.04, delay: 0.045 });
+          break;
+        case "hit":
+          playTone(720, { dur: 0.07, type: "triangle", gainVal: 0.06, slideTo: 980 });
+          break;
+        case "streak":
+          playTone(660, { dur: 0.07, type: "triangle", gainVal: 0.055, delay: 0 });
+          playTone(880, { dur: 0.07, type: "triangle", gainVal: 0.055, delay: 0.06 });
+          playTone(1175, { dur: 0.12, type: "sine", gainVal: 0.06, delay: 0.12 });
+          break;
+        case "god":
+          playTone(784, { dur: 0.1, type: "sine", gainVal: 0.05, delay: 0 });
+          playTone(1046, { dur: 0.1, type: "sine", gainVal: 0.05, delay: 0.05 });
+          playTone(1568, { dur: 0.22, type: "triangle", gainVal: 0.065, delay: 0.1 });
+          break;
+        case "fail":
+          playTone(230, { dur: 0.18, type: "sawtooth", gainVal: 0.065, slideTo: 110 });
+          playTone(165, { dur: 0.16, type: "square", gainVal: 0.03, delay: 0.07, slideTo: 95 });
+          break;
+        case "submit":
+          playTone(587, { dur: 0.08, type: "triangle", gainVal: 0.05, delay: 0 });
+          playTone(880, { dur: 0.14, type: "triangle", gainVal: 0.055, delay: 0.07 });
+          break;
+        default:
+          playTone(660, { dur: 0.08 });
+      }
+    }
+
+    function beep(freq = 660, dur = 0.08) {
+      playTone(freq, { dur, type: "triangle", gainVal: 0.06 });
     }
 
     function achPct() {
@@ -543,39 +696,67 @@
       el.className = `text-xs sm:text-sm font-semibold ${isErr ? "text-rose-400" : "text-cyber-yellow"}`;
     }
 
+    function getDiffOffset() {
+      return state.difficulty === "Easy" ? 45 :
+        state.difficulty === "Normal" ? 20 :
+        state.difficulty === "Hard" ? -10 : -25;
+    }
+
+    function triggerHype({ game, score = 0, reactionMs = null, outcome = "win" }) {
+      const banner = document.getElementById("hypeBanner");
+      const badge = document.getElementById("hypeBadge");
+      const text = document.getElementById("hypeText");
+      const streakEl = document.getElementById("hypeStreak");
+      if (!banner || !badge || !text || !streakEl) return;
+
+      const diffOffset = getDiffOffset();
+
+      let chosen;
+      if (outcome === "fail") {
+        chosen = {
+          tier: "roast",
+          label: game === "reflex" ? "KECEPATAN" : "SALAH FOKUS",
+          msg: game === "reflex"
+            ? pickLine([
+                "Kepencet sebelum waktunya. Tangan lebih dulu dari sinyal.",
+                "Terlalu buru-buru—tunggu sampai beneran berubah."
+              ], streak + score)
+            : pickLine([
+                "Kepleset tipis. Tarik napas, jangan kejar cepat doang.",
+                "Fokusnya pecah dikit. Reset ritme lalu masuk lagi."
+              ], streak + score)
+        };
+      } else if (game === "reflex" && typeof reactionMs === "number") {
+        const rule =
+          HYPE_TIERS.reflex.find(r => reactionMs <= (r.maxMs === Infinity ? Infinity : r.maxMs + diffOffset)) ||
+          HYPE_TIERS.reflex[3];
+        chosen = { tier: rule.tier, label: rule.label, msg: pickLine(rule.lines, reactionMs + streak) };
+      } else {
+        const rule =
+          HYPE_TIERS.score.find(r => score >= r.minScore || streak >= r.minStreak) ||
+          HYPE_TIERS.score[2];
+        chosen = { tier: rule.tier, label: rule.label, msg: pickLine(rule.lines, score + streak) };
+      }
+
+      const styles = {
+        god: "border-cyber-cyan/70 bg-cyan-950/35 text-cyan-200",
+        fire: "border-orange-500/70 bg-orange-950/35 text-orange-200",
+        warm: "border-cyber-lime/60 bg-emerald-950/30 text-emerald-200",
+        sleepy: "border-amber-500/50 bg-amber-950/25 text-amber-200",
+        roast: "border-rose-500/70 bg-rose-950/35 text-rose-200"
+      };
+
+      banner.className = `rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 transition ${styles[chosen.tier]}`;
+      badge.textContent = chosen.label;
+      text.textContent = chosen.msg;
+      streakEl.textContent = `Streak: ${streak}`;
+    }
+
     function clearTimers() {
       clearTimeout(timerId); timerId = null; stroopActive = false; reflexPhase = "idle";
       const arena = document.getElementById("arena");
       arena.classList.remove("arena-idle-reflex", "arena-idle-stroop", "arena-idle-target", "arena-wait", "arena-go");
       arena.querySelectorAll(".target-dot").forEach(n => n.remove());
-    }
-
-    function addScore(basePts, reactionMs = null) {
-      const g = state.game;
-      const pts = Math.max(10, Math.round(basePts * (DIFF_MULT[state.difficulty] || 1)));
-      sessionScore[g] += pts;
-      streak += 1;
-      state.runs += 1;
-      if (streak > state.bestStreak) state.bestStreak = streak;
-      if (reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) state.bestMs = reactionMs;
-      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.playedHard = true;
-      if (!state.modesUsed.includes(g)) state.modesUsed.push(g);
-      if (sessionScore[g] > state.maxScore) state.maxScore = sessionScore[g];
-      if (sessionScore[g] > (state.bestByGame[g] || 0)) state.bestByGame[g] = sessionScore[g];
-
-      state.localScores.push({
-        player_name: state.playerName,
-        game_mode: g,
-        difficulty: state.difficulty,
-        score: sessionScore[g],
-        best_reaction_ms: reactionMs,
-        achievement_pct: achPct(),
-        created_at: new Date().toISOString()
-      });
-      state.localScores.sort((a, b) => b.score - a.score);
-      state.localScores = state.localScores.slice(0, 40);
-      saveState();
-      renderUI();
     }
 
     function renderIdleArena() {
@@ -590,30 +771,93 @@
       arena.classList.add(mapCls[state.game]);
       arena.innerHTML = `
         <div class="flex flex-col items-center justify-center gap-3">
-          <h3 class="text-2xl sm:text-4xl font-extrabold text-white">${GAME_META[state.game].label}</h3>
-          <p class="text-sm text-slate-300 max-w-md">${mapDesc[state.game]}</p>
+          <h3 id="arenaTitle" class="text-2xl sm:text-4xl font-extrabold text-white">${GAME_META[state.game].label}</h3>
+          <p id="arenaDesc" class="text-sm text-slate-300 max-w-md">${mapDesc[state.game]}</p>
           <button id="startBtn" type="button" class="mt-2 px-7 py-3 rounded-2xl bg-gradient-to-r from-cyber-cyan to-cyber-purple text-white font-extrabold shadow-lg shadow-cyan-500/20 hover:scale-105 transition">
             Mulai
           </button>
         </div>
       `;
-      document.getElementById("startBtn").onclick = (e) => { e.stopPropagation(); startGame(); };
+      document.getElementById("startBtn").onclick = (e) => {
+        e.stopPropagation();
+        playSfx("start");
+        const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
+        mistakesLeft = cfg.maxMistakes;
+        startGame();
+      };
+    }
+
+    function handleMistake(reason, continueFn) {
+      playSfx("fail");
+      const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
+
+      if (cfg.maxMistakes === 0) {
+        streak = 0;
+        setStatus(`${reason} (Mode ${state.difficulty}: tanpa kesempatan salah!)`, true);
+        triggerHype({ game: state.game, outcome: "fail" });
+        renderIdleArena();
+        return;
+      }
+
+      mistakesLeft -= 1;
+      if (mistakesLeft > 0) {
+        setStatus(`${reason} Sisa kesempatan salah: ${mistakesLeft}/${cfg.maxMistakes}`, true);
+        triggerHype({ game: state.game, outcome: "fail" });
+        if (typeof continueFn === "function") continueFn();
+      } else {
+        streak = 0;
+        setStatus(`${reason} Kesempatan habis (0/${cfg.maxMistakes})!`, true);
+        triggerHype({ game: state.game, outcome: "fail" });
+        renderIdleArena();
+      }
+    }
+
+    function addScore(basePts, reactionMs = null) {
+      const g = state.game;
+      const pts = Math.max(10, Math.round(basePts * (DIFF_MULT[state.difficulty] || 1)));
+      sessionScore[g] += pts;
+      streak += 1;
+      state.runs += 1;
+      if (streak > state.bestStreak) state.bestStreak = streak;
+      if (g === "reflex" && reactionMs !== null && (!state.bestMs || reactionMs < state.bestMs)) {
+        state.bestMs = reactionMs;
+      }
+      if (state.difficulty === "Hard" || state.difficulty === "Nightmare") state.playedHard = true;
+      if (!state.modesUsed.includes(g)) state.modesUsed.push(g);
+      if (sessionScore[g] > state.maxScore) state.maxScore = sessionScore[g];
+      if (sessionScore[g] > (state.bestByGame[g] || 0)) state.bestByGame[g] = sessionScore[g];
+
+      state.localScores.push({
+        player_name: state.playerName,
+        game_mode: g,
+        difficulty: state.difficulty,
+        score: sessionScore[g],
+        best_reaction_ms: state.bestMs,
+        achievement_pct: achPct(),
+        created_at: new Date().toISOString()
+      });
+      state.localScores.sort((a, b) => b.score - a.score);
+      state.localScores = state.localScores.slice(0, 30);
+      saveState();
+      renderUI();
+      triggerHype({ game: g, score: sessionScore[g], reactionMs, outcome: "win" });
     }
 
     function startGame() {
       clearTimers();
+      const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
       const arena = document.getElementById("arena");
       if (state.game === "reflex") {
         arena.classList.add("arena-wait");
         reflexPhase = "wait";
-        arena.innerHTML = `<h3 class="text-2xl sm:text-4xl font-extrabold text-white">Tunggu Hijau...</h3><p class="text-sm text-rose-200 mt-2">Jangan klik terlalu cepat!</p>`;
-        const baseDelay = state.difficulty === "Nightmare" ? 900 : state.difficulty === "Hard" ? 1100 : 1400;
+        const lifeInfo = cfg.maxMistakes > 0 ? `Kesempatan salah: ${mistakesLeft}/${cfg.maxMistakes}` : "Sudden Death: 0 kesempatan salah";
+        arena.innerHTML = `<h3 class="text-2xl sm:text-4xl font-extrabold text-white">Tunggu Hijau...</h3><p class="text-sm text-rose-200 mt-2">Jangan klik terlalu cepat! • ${lifeInfo}</p>`;
         timerId = setTimeout(() => {
           reflexPhase = "go"; goTime = performance.now();
           arena.classList.remove("arena-wait"); arena.classList.add("arena-go");
           arena.innerHTML = `<h3 class="text-3xl sm:text-5xl font-black text-white">KLIK SEKARANG!</h3>`;
-          beep(880, 0.08);
-        }, baseDelay + Math.random() * 2200);
+          playSfx("go");
+        }, cfg.reflexDelayMin + Math.random() * cfg.reflexDelayJitter);
       } else if (state.game === "stroop") {
         arena.classList.add("arena-idle-stroop");
         stroopActive = true;
@@ -626,8 +870,9 @@
         const word = colors[Math.floor(Math.random() * colors.length)];
         const ink = colors[Math.floor(Math.random() * colors.length)];
         stroopAnswer = ink.name;
+        const lifeInfo = cfg.maxMistakes > 0 ? `Nyawa: ${mistakesLeft}/${cfg.maxMistakes}` : "Sudden Death";
         arena.innerHTML = `
-          <p class="text-xs uppercase tracking-widest text-slate-300">Klik warna tintanya</p>
+          <p class="text-xs uppercase tracking-widest text-slate-300">Klik warna tintanya • ${lifeInfo}</p>
           <div class="text-5xl sm:text-6xl font-black my-3" style="color:${ink.hex}">${word.name}</div>
           <div class="flex flex-wrap justify-center gap-2">
             ${colors.map(c => `<button type="button" data-color="${c.name}" class="px-4 py-2 rounded-xl bg-slate-900/90 border border-cyber-border hover:border-cyber-cyan font-bold text-sm">${c.name}</button>`).join("")}
@@ -638,41 +883,60 @@
             e.stopPropagation();
             if (!stroopActive) return;
             if (btn.dataset.color === stroopAnswer) {
-              beep(740, 0.07); addScore(100);
-              setStatus("Benar! Lanjut ronde berikutnya."); startGame();
+              addScore(100);
+              playSfx(streak >= 3 ? "streak" : "hit");
+              setStatus("Benar! Lanjut ronde berikutnya.");
+              startGame();
             } else {
-              beep(220, 0.14); streak = 0;
-              setStatus(`Salah! Jawaban: ${stroopAnswer}`, true); renderIdleArena();
+              handleMistake(`Salah! Jawaban: ${stroopAnswer}.`, () => startGame());
             }
           };
         });
-        const limit = state.difficulty === "Nightmare" ? 1300 : state.difficulty === "Hard" ? 1700 : 2500;
         timerId = setTimeout(() => {
           if (!stroopActive) return;
-          streak = 0; setStatus("Waktu habis!", true); renderIdleArena();
-        }, limit);
+          handleMistake("Waktu habis!", () => startGame());
+        }, cfg.stroopMs);
       } else {
         arena.classList.add("arena-idle-target");
-        targetLeft = state.difficulty === "Nightmare" ? 6 : state.difficulty === "Hard" ? 8 : 10;
+        targetLeft = cfg.targetCount;
         spawnTarget();
       }
     }
 
     function spawnTarget() {
+      clearTimeout(timerId);
+      const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
       const arena = document.getElementById("arena");
       arena.innerHTML = `<span class="absolute top-3 left-4 text-xs font-mono text-cyber-cyan">Sisa target: ${targetLeft}</span>`;
-      const size = state.difficulty === "Nightmare" ? 42 : 56;
+      const size = cfg.targetSize;
       const dot = document.createElement("div");
       dot.className = "target-dot";
       dot.style.width = `${size}px`; dot.style.height = `${size}px`;
       dot.style.left = `${Math.max(12, Math.random() * (arena.clientWidth - size - 24))}px`;
       dot.style.top = `${Math.max(40, Math.random() * (arena.clientHeight - size - 52))}px`;
       dot.onclick = (e) => {
-        e.stopPropagation(); beep(780, 0.05); targetLeft -= 1;
-        if (targetLeft <= 0) { addScore(220); setStatus("Target cleared!"); renderIdleArena(); }
-        else spawnTarget();
+        e.stopPropagation(); clearTimeout(timerId); targetLeft -= 1;
+        if (targetLeft <= 0) {
+          addScore(220);
+          playSfx(streak >= 3 ? "streak" : "hit");
+          setStatus("Target cleared!");
+          renderIdleArena();
+        } else {
+          playSfx("hit");
+          spawnTarget();
+        }
       };
       arena.appendChild(dot);
+
+      if (cfg.targetLifetimeMs) {
+        timerId = setTimeout(() => {
+          handleMistake("Target keburu kabur! Terlalu lambat.", () => spawnTarget());
+        }, cfg.targetLifetimeMs);
+      }
+    }
+
+    function getLbMode() {
+      return GAME_META[lbGameFilter] ? lbGameFilter : "reflex";
     }
 
     function gameBadgeHtml(mode) {
@@ -680,35 +944,34 @@
       return `<span class="game-tag ${GAME_META[key].cls}">${GAME_META[key].short}</span>`;
     }
 
-    function filterRows(rows) {
-      if (lbGameFilter === "ALL") return rows;
-      return rows.filter(r => (r.game_mode || "reflex") === lbGameFilter);
-    }
-
     async function loadLeaderboard() {
       const tbody = document.getElementById("lbBody");
       const badge = document.getElementById("connBadge");
+      const mode = getLbMode();
+      document.getElementById("lbGameFilter").value = mode;
+
       if (lbTab === "local") {
-        badge.textContent = "Local Best";
+        badge.textContent = `Local • ${GAME_META[mode].short}`;
         badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-cyber-border";
-        const rows = filterRows(state.localScores).slice(0, 15);
+        const rows = state.localScores.filter(r => r.game_mode === mode).slice(0, LB_LIMIT);
         tbody.innerHTML = rows.length
           ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor lokal untuk filter ini.</td></tr>`;
+          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor lokal untuk ${GAME_META[mode].label}.</td></tr>`;
         return;
       }
 
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores?select=*&order=score.desc,created_at.asc&limit=30`, {
+        const endpoint = `${SUPABASE_URL}/rest/v1/arcade_scores?select=player_name,game_mode,difficulty,score,best_reaction_ms,achievement_pct,created_at&game_mode=eq.${encodeURIComponent(mode)}&order=score.desc,created_at.asc&limit=${LB_LIMIT}`;
+        const res = await fetch(endpoint, {
           headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = filterRows(await res.json()).slice(0, 15);
-        badge.textContent = "Global Online (Supabase)";
+        const rows = (await res.json()).slice(0, LB_LIMIT);
+        badge.textContent = `Global • ${GAME_META[mode].short}`;
         badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-500/50";
         tbody.innerHTML = rows.length
           ? rows.map((r, i) => `<tr><td class="py-2.5 px-2">${i + 1}</td><td class="py-2.5 px-2 font-sans font-semibold">${escapeHtml(r.player_name)}</td><td class="py-2.5 px-2">${gameBadgeHtml(r.game_mode)}</td><td class="py-2.5 px-2">${escapeHtml(r.difficulty)}</td><td class="py-2.5 px-2 text-right text-cyber-cyan">${r.score}</td><td class="py-2.5 px-2 text-right">${r.best_reaction_ms ? r.best_reaction_ms + "ms" : "-"}</td><td class="py-2.5 px-2 text-right text-cyber-lime">${r.achievement_pct}%</td></tr>`).join("")
-          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor global untuk filter ini.</td></tr>`;
+          : `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans">Belum ada skor global untuk ${GAME_META[mode].label}.</td></tr>`;
       } catch (err) {
         badge.textContent = "Offline Fallback";
         badge.className = "px-3 py-1 rounded-full text-[11px] font-bold bg-rose-950/70 text-rose-300 border border-rose-500/50";
@@ -718,32 +981,40 @@
 
     async function submitGlobal() {
       const g = state.game;
-      const score = Math.max(state.bestByGame[g] || 0, sessionScore[g] || 0);
+      const score = Math.round(Math.max(state.bestByGame[g] || 0, sessionScore[g] || 0));
+      const rawMs = state.bestMs;
+      const safeReactionMs =
+        typeof rawMs === "number" && Number.isFinite(rawMs) && rawMs >= 50 && rawMs <= 10000
+          ? Math.round(rawMs)
+          : null;
+
       const payload = {
         player_name: state.playerName,
+        game_mode: g,
         difficulty: state.difficulty,
         score,
-        best_reaction_ms: state.bestMs,
-        achievement_pct: achPct()
+        best_reaction_ms: safeReactionMs,
+        achievement_pct: Math.round(achPct() * 100) / 100
       };
       try {
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
           method: "POST",
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ ...payload, game_mode: g })
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify(payload)
         });
-        if (!res.ok && res.status === 400) {
-          res = await fetch(`${SUPABASE_URL}/rest/v1/arcade_scores`, {
-            method: "POST",
-            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-            body: JSON.stringify(payload)
-          });
-        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setStatus(`Rekor ${GAME_META[g].label} terkirim ke Global Leaderboard!`);
+        playSfx("submit");
+        setStatus(`Rekor ${GAME_META[g].label} terkirim ke LB ${GAME_META[g].short}!`);
         lbTab = "global";
+        lbGameFilter = g;
         switchPage("leaderboard");
       } catch (err) {
+        playSfx("fail");
         setStatus(`Gagal kirim: ${err.message}`, true);
       }
     }
@@ -755,7 +1026,10 @@
       ["arcade", "leaderboard", "achievements", "profile"].forEach(p => {
         document.getElementById(`page-${p}`).classList.toggle("hidden", p !== page);
       });
-      if (page === "leaderboard") loadLeaderboard();
+      if (page === "leaderboard") {
+        lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
+        loadLeaderboard();
+      }
     }
 
     function renderUI() {
@@ -768,7 +1042,6 @@
       document.getElementById("headerPlayerName").textContent = state.playerName;
       document.getElementById("navPlayerName").textContent = state.playerName;
       document.getElementById("navActiveMode").textContent = GAME_META[g].short;
-      document.getElementById("navRunsCount").textContent = state.runs;
       document.getElementById("navAchCount").textContent = `${unlocked}/${ACHIEVEMENTS.length}`;
       document.getElementById("headerAchPct").textContent = `${pct}%`;
       document.getElementById("headerAchBar").style.width = `${pct}%`;
@@ -796,7 +1069,7 @@
       document.getElementById("achSummaryBadge").textContent = `${unlocked} / ${ACHIEVEMENTS.length} (${pct}%)`;
       document.getElementById("achievementGrid").innerHTML = ACHIEVEMENTS.map(a => {
         const done = a.check(state);
-        return `<div class="p-4 rounded-2xl border ${done ? "border-emerald-500/60 bg-emerald-950/35" : "border-cyber-border bg-slate-900/70 opacity-70"}"><div class="text-sm font-extrabold text-white">${done ? "✓ " : ""}${escapeHtml(a.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(a.desc)}</div></div>`;
+        return `<div class="p-4 rounded-2xl border ${done ? "border-emerald-500/60 bg-emerald-950/35" : "border-cyber-border bg-slate-900/70 opacity-70"}"><div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-white">${done ? "✓ " : ""}${escapeHtml(a.title)}</span><span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${done ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"}">${done ? "UNLOCKED" : "LOCKED"}</span></div><div class="text-xs text-slate-400 mt-1">${escapeHtml(a.desc)}</div></div>`;
       }).join("");
     }
 
@@ -808,40 +1081,70 @@
     document.getElementById("arena").addEventListener("click", () => {
       if (state.game !== "reflex") return;
       if (reflexPhase === "wait") {
-        clearTimers(); streak = 0; beep(200, 0.16);
-        setStatus("False start! Tunggu sampai hijau.", true); renderIdleArena();
+        clearTimers();
+        handleMistake("False start! Tunggu sampai hijau.", () => startGame());
       } else if (reflexPhase === "go") {
+        const cfg = DIFF_CONFIG[state.difficulty] || DIFF_CONFIG.Normal;
         const ms = Math.round(performance.now() - goTime);
-        const base = Math.max(40, Math.round((360 - Math.min(ms, 320)) * 0.6));
-        beep(980, 0.08); addScore(base, ms);
-        setStatus(`Refleks: ${ms} ms!`); renderIdleArena();
+        const base = Math.max(40, Math.round((cfg.reflexCapMs + 60 - Math.min(ms, cfg.reflexCapMs)) * 0.65));
+        addScore(base, ms);
+        const godCap = HYPE_TIERS.reflex[0].maxMs + getDiffOffset();
+        if (ms <= godCap) playSfx("god");
+        else playSfx(streak >= 3 ? "streak" : "hit");
+        setStatus(`Refleks: ${ms} ms!`);
+        renderIdleArena();
       }
     });
 
-    document.querySelectorAll(".page-nav").forEach(btn => { btn.onclick = () => switchPage(btn.dataset.page); });
-    document.getElementById("btnQuickProfile").onclick = () => switchPage("profile");
-    document.getElementById("goLbBtn").onclick = () => switchPage("leaderboard");
+    document.querySelectorAll(".page-nav").forEach(btn => {
+      btn.onclick = () => { playSfx("click"); switchPage(btn.dataset.page); };
+    });
+    document.getElementById("btnQuickProfile").onclick = () => { playSfx("click"); switchPage("profile"); };
+    document.getElementById("goLbBtn").onclick = () => {
+      playSfx("click");
+      lbGameFilter = GAME_META[state.game] ? state.game : "reflex";
+      switchPage("leaderboard");
+    };
 
     document.querySelectorAll(".game-tab").forEach(btn => {
-      btn.onclick = () => { state.game = btn.dataset.game; saveState(); renderIdleArena(); renderUI(); };
+      btn.onclick = () => {
+        playSfx("click");
+        state.game = btn.dataset.game;
+        lbGameFilter = state.game;
+        saveState();
+        renderIdleArena();
+        renderUI();
+      };
     });
 
     document.querySelectorAll(".diff-btn").forEach(btn => {
-      btn.onclick = () => { state.difficulty = btn.dataset.diff; saveState(); renderUI(); };
+      btn.onclick = () => {
+        playSfx("click");
+        state.difficulty = btn.dataset.diff;
+        saveState();
+        renderUI();
+      };
     });
 
-    document.getElementById("btnSound").onclick = () => { state.sound = !state.sound; saveState(); renderUI(); };
+    document.getElementById("btnSound").onclick = () => {
+      state.sound = !state.sound;
+      saveState();
+      renderUI();
+      if (state.sound) playSfx("click");
+    };
     document.getElementById("submitGlobalBtn").onclick = submitGlobal;
-    document.getElementById("refreshLbBtn").onclick = loadLeaderboard;
-    document.getElementById("lbGameFilter").onchange = (e) => { lbGameFilter = e.target.value; loadLeaderboard(); };
+    document.getElementById("refreshLbBtn").onclick = () => { playSfx("click"); loadLeaderboard(); };
+    document.getElementById("lbGameFilter").onchange = (e) => { playSfx("click"); lbGameFilter = e.target.value; loadLeaderboard(); };
 
     document.getElementById("lbGlobalTab").onclick = () => {
+      playSfx("click");
       lbTab = "global";
       document.getElementById("lbGlobalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-cyber-cyan text-slate-950 transition";
       document.getElementById("lbLocalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-cyber-border text-slate-300 hover:text-white transition";
       loadLeaderboard();
     };
     document.getElementById("lbLocalTab").onclick = () => {
+      playSfx("click");
       lbTab = "local";
       document.getElementById("lbLocalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-cyber-cyan text-slate-950 transition";
       document.getElementById("lbGlobalTab").className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 border border-cyber-border text-slate-300 hover:text-white transition";
@@ -849,12 +1152,14 @@
     };
 
     document.getElementById("saveProfileBtn").onclick = () => {
+      playSfx("submit");
       state.playerName = (document.getElementById("playerNameInput").value || "Player").trim().slice(0, 24);
       saveState(); renderUI();
       document.getElementById("profileMsg").textContent = "Nama pengguna tersimpan.";
     };
 
     document.getElementById("btnExport").onclick = () => {
+      playSfx("click");
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -869,8 +1174,10 @@
         const parsed = JSON.parse(await file.text());
         state = { ...state, ...parsed, bestByGame: { ...state.bestByGame, ...(parsed.bestByGame || {}) } };
         saveState(); renderUI();
+        playSfx("submit");
         setStatus("Backup JSON berhasil di-import.");
       } catch {
+        playSfx("fail");
         setStatus("File JSON tidak valid.", true);
       }
     };
