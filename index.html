@@ -337,6 +337,14 @@
         </div>
       </div>
 
+<div id="hypeBanner" class="rounded-2xl border border-cyber-border bg-slate-900/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="hypeBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-extrabold uppercase bg-slate-800 text-cyber-cyan">IDLE</span>
+          <span id="hypeText" class="text-xs sm:text-sm font-bold text-slate-200">Belum ada ronde beres. Buktikan kalau kamu nggak lagi ngantuk.</span>
+        </div>
+        <span id="hypeStreak" class="font-mono text-xs font-bold text-cyber-yellow">Streak: 0</span>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <button id="submitGlobalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyber-pink to-cyber-purple text-white text-xs sm:text-sm font-extrabold hover:brightness-110 transition">
@@ -546,6 +554,52 @@
       el.textContent = text;
       el.className = `text-xs sm:text-sm font-semibold ${isErr ? "text-rose-400" : "text-cyber-yellow"}`;
     }
+
+    function triggerHype({ game, score = 0, reactionMs = null, outcome = "win" }) {
+  const banner = document.getElementById("hypeBanner");
+  const badge = document.getElementById("hypeBadge");
+  const text = document.getElementById("hypeText");
+  const streakEl = document.getElementById("hypeStreak");
+
+  let tier = "sleepy";
+  let label = "MASIH NGANTUK";
+  let msg = "Skor segini mah belum ngusir kantuk. Gas lagi!";
+
+  if (outcome === "fail") {
+    tier = "roast";
+    label = "KECEPATAN / SALAH FOKUS";
+    msg = game === "reflex"
+      ? "Kepencet sebelum hijau! Tangan duluan daripada otak."
+      : "Salah baca warna/target. Tarik napas, jangan panik.";
+  } else if (game === "reflex" && reactionMs !== null) {
+    if (reactionMs <= 160) {
+      tier = "god"; label = "ULTRA INSTINCT"; msg = `${reactionMs}ms?! Kopi aja kalah sama saraf kamu.`;
+    } else if (reactionMs <= 260) {
+      tier = "fire"; label = "ON FIRE"; msg = `${reactionMs}ms — lumayan panas! Pertahankan streak-nya.`;
+    } else {
+      tier = "sleepy"; label = "MASIH NGANTUK"; msg = `${reactionMs}ms masih agak berat. Coba tembus di bawah 220ms.`;
+    }
+  } else {
+    if (score >= 700 || streak >= 5) {
+      tier = "fire"; label = "ON FIRE"; msg = `Streak ${streak} & skor ${score}! Mesin lagi panas-panasnya.`;
+    } else if (score >= 250) {
+      tier = "warm"; label = "MULAI PANAS"; msg = `Skor ${score} udah mulai jalan. Jangan kendur!`;
+    }
+  }
+
+  const styles = {
+    god: "border-cyber-cyan/70 bg-cyan-950/35 text-cyan-200",
+    fire: "border-orange-500/70 bg-orange-950/35 text-orange-200",
+    warm: "border-cyber-lime/60 bg-emerald-950/30 text-emerald-200",
+    sleepy: "border-amber-500/50 bg-amber-950/25 text-amber-200",
+    roast: "border-rose-500/70 bg-rose-950/35 text-rose-200"
+  };
+
+  banner.className = `rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2 transition ${styles[tier]}`;
+  badge.textContent = label;
+  text.textContent = msg;
+  streakEl.textContent = `Streak: ${streak}`;
+}
 
     function clearTimers() {
       clearTimeout(timerId); timerId = null; stroopActive = false; reflexPhase = "idle";
