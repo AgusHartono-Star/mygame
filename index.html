@@ -578,7 +578,7 @@ function triggerHype({ game, score = 0, reactionMs = null, outcome = "win" }) {
     } else if (reactionMs <= 260) {
       tier = "fire"; label = "ON FIRE"; msg = `${reactionMs}ms — lumayan panas! Pertahankan streak-nya.`;
     } else {
-      tier = "sleepy"; label = "MASIH NGANTUK"; msg = `${reactionMs}ms masih agak berat. Coba tembus di bawah 220ms.`;
+      tier = "sleepy"; label = "MASIH NGANTUK"; msg = `${reactionMs}ms masih ngantuk.`;
     }
   } else {
     if (score >= 700 || streak >= 5) {
